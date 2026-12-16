@@ -13,7 +13,7 @@
 //!   * enforces size and time limits on every request.
 
 use crate::engine::Engine;
-use crate::model::AddDownloadRequest;
+use crate::model::{AddDownloadRequest, DownloadItem, DownloadStatus};
 use serde::Deserialize;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -42,6 +42,53 @@ struct OpenPayload {
     /// A `.torrent` file the extension fetched with the browser's own login (base64).
     torrent_b64: Option<String>,
     torrent_name: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct ControlPayload {
+    /// "pause" | "resume" | "pause_all" | "resume_all" | "reveal" | "open" | "show"
+    action: String,
+    id: Option<String>,
+}
+
+const MAX_LISTED: usize = 40;
+
+/// What the extension popup shows of the list: no URLs, headers or paths, active items first.
+fn downloads_summary(items: &[DownloadItem]) -> serde_json::Value {
+    let mut sorted: Vec<&DownloadItem> = items.iter().collect();
+    sorted.sort_by(|a, b| {
+        b.status
+            .is_active()
+            .cmp(&a.status.is_active())
+            .then(b.seq.cmp(&a.seq))
+    });
+    let speed: u64 = items
+        .iter()
+        .filter(|d| d.status == DownloadStatus::Downloading)
+        .map(|d| d.speed_bps)
+        .sum();
+    let active = items.iter().filter(|d| d.status.is_active()).count();
+    let rows: Vec<serde_json::Value> = sorted
+        .into_iter()
+        .take(MAX_LISTED)
+        .map(|d| {
+            serde_json::json!({
+                "id": d.id,
+                "filename": d.filename,
+                "status": d.status,
+                "total": d.total_bytes,
+                "done": d.downloaded_bytes,
+                "speed": d.speed_bps,
+                "eta": d.eta_seconds,
+                "torrent": d.is_torrent,
+                "media": d.is_media,
+                "category": d.category,
+                "error": d.error,
+                "note": d.note,
+            })
+        })
+        .collect();
+    serde_json::json!({ "ok": true, "speed": speed, "active": active, "total": items.len(), "items": rows })
 }
 
 /// What may be handed to the "Add download" window: web links and magnet links only.
@@ -289,6 +336,71 @@ fn bad_request(msg: impl std::fmt::Display) -> (&'static str, String) {
     )
 }
 
+fn control(engine: &Arc<Engine>, c: ControlPayload) -> (&'static str, String) {
+    use tauri_plugin_opener::OpenerExt;
+    let ok = || ("200 OK", r#"{"ok":true}"#.to_string());
+    let Some(id) = c.id.as_deref().filter(|i| !i.is_empty()) else {
+        return match c.action.as_str() {
+            "pause_all" => {
+                engine.pause_all();
+                ok()
+            }
+            "resume_all" => {
+                engine.resume_all();
+                ok()
+            }
+            "show" => {
+                if let Some(win) = engine.app.get_webview_window("main") {
+                    let _ = win.show();
+                    let _ = win.unminimize();
+                    let _ = win.set_focus();
+                }
+                ok()
+            }
+            _ => bad_request("id is required"),
+        };
+    };
+    if engine.item_path(id).is_none() {
+        return bad_request("Download not found");
+    }
+    match c.action.as_str() {
+        "pause" => {
+            engine.pause_download(id);
+            ok()
+        }
+        "resume" => {
+            engine.resume_download(id);
+            ok()
+        }
+        "reveal" | "open" => {
+            let Some((path, completed)) = engine.item_path(id) else {
+                return bad_request("Download not found");
+            };
+            let part = crate::engine::part_path(&path);
+            let target = if completed && std::path::Path::new(&path).exists() {
+                path
+            } else if part.exists() {
+                part.to_string_lossy().into_owned()
+            } else {
+                return bad_request("The file is not on disk");
+            };
+            let res = if c.action == "open" {
+                if !completed {
+                    return bad_request("The download is not finished yet");
+                }
+                engine.app.opener().open_path(target, None::<&str>)
+            } else {
+                engine.app.opener().reveal_item_in_dir(target)
+            };
+            match res {
+                Ok(()) => ok(),
+                Err(e) => bad_request(e),
+            }
+        }
+        other => bad_request(format!("Unknown action: {other}")),
+    }
+}
+
 async fn route(engine: &Arc<Engine>, head: &Head, body: &[u8]) -> (&'static str, String) {
     let path = head.path.split('?').next().unwrap_or("");
 
@@ -300,9 +412,14 @@ async fn route(engine: &Arc<Engine>, head: &Head, body: &[u8]) -> (&'static str,
                 "ok": true,
                 "app": "4RT",
                 "version": env!("CARGO_PKG_VERSION"),
-                "bridge": 2
+                "bridge": 3,
+                "theme": engine.settings.lock().unwrap().theme
             })
             .to_string(),
+        ),
+        ("GET", "/downloads") => (
+            "200 OK",
+            downloads_summary(&engine.downloads.lock().unwrap()).to_string(),
         ),
         ("POST", _) if !is_json(&head.headers) => (
             "415 Unsupported Media Type",
@@ -373,6 +490,10 @@ async fn route(engine: &Arc<Engine>, head: &Head, body: &[u8]) -> (&'static str,
             }
             Err(err) => bad_request(format!("Invalid JSON: {err}")),
         },
+        ("POST", "/control") => match serde_json::from_slice::<ControlPayload>(body) {
+            Ok(c) => control(engine, c),
+            Err(err) => bad_request(format!("Invalid JSON: {err}")),
+        },
         ("POST", "/probe") => match serde_json::from_slice::<UrlPayload>(body) {
             Ok(payload) => match engine.probe_media_meta(&payload.url, None).await {
                 Ok(res) => (
@@ -399,6 +520,42 @@ mod tests {
             .iter()
             .map(|(k, v)| (k.to_string(), v.to_string()))
             .collect()
+    }
+
+    fn item(id: &str, status: DownloadStatus, seq: u64) -> DownloadItem {
+        let mut d: DownloadItem = serde_json::from_value(serde_json::json!({
+            "id": id, "url": "https://secret.example/x?token=abc", "final_url": "", "filename": format!("{id}.bin"),
+            "save_dir": "C:\\Users\\me", "save_path": "C:\\Users\\me\\x.bin", "total_bytes": 100,
+            "downloaded_bytes": 50, "speed_bps": 10, "eta_seconds": 5, "connections": 8, "active_connections": 8,
+            "supports_ranges": true, "is_media": false, "status": "queued", "error": null, "created_at": 0,
+            "completed_at": null
+        }))
+        .unwrap();
+        d.status = status;
+        d.seq = seq;
+        d
+    }
+
+    #[test]
+    fn the_download_list_for_the_extension_is_short_ordered_and_has_no_urls() {
+        let mut items = vec![
+            item("old", DownloadStatus::Completed, 1),
+            item("run", DownloadStatus::Downloading, 2),
+            item("new", DownloadStatus::Completed, 3),
+        ];
+        for i in 0..60 {
+            items.push(item(&format!("x{i}"), DownloadStatus::Paused, 10 + i));
+        }
+        let v = downloads_summary(&items);
+        let rows = v["items"].as_array().unwrap();
+        assert_eq!(rows.len(), MAX_LISTED);
+        assert_eq!(rows[0]["id"], "run", "active downloads come first");
+        assert_eq!(rows[1]["id"], "x59", "then the newest");
+        assert_eq!(v["total"], 63);
+        assert_eq!(v["active"], 1);
+        assert_eq!(v["speed"], 10);
+        let text = v.to_string();
+        assert!(!text.contains("secret.example") && !text.contains("Users"), "{text}");
     }
 
     #[test]

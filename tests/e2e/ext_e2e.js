@@ -197,7 +197,7 @@ const EXT_ID = 'abcdefghijklmnopabcdefghijklmnop';
 const BRIDGE_RE = /^http:\/\/127\.0\.0\.1:(1789\d)\//;
 
 function makeWorker(state) {
-  const handlers = { message: [], created: [], responseStarted: [], menuClick: [], installed: [], tabRemoved: [], tabUpdated: [] };
+  const handlers = { message: [], created: [], responseStarted: [], menuClick: [], installed: [], tabRemoved: [], tabUpdated: [], command: [] };
   const area = (name) => ({
     async get(keys) {
       const s = state.store[name];
@@ -232,7 +232,12 @@ function makeWorker(state) {
       erase: async (q) => void state.erased.push(q.id),
     },
     webRequest: { onResponseStarted: { addListener: (f) => handlers.responseStarted.push(f) } },
-    tabs: { onRemoved: { addListener: (f) => handlers.tabRemoved.push(f) }, onUpdated: { addListener: (f) => handlers.tabUpdated.push(f) } },
+    tabs: {
+      onRemoved: { addListener: (f) => handlers.tabRemoved.push(f) },
+      onUpdated: { addListener: (f) => handlers.tabUpdated.push(f) },
+      query: async () => (state.activeTab ? [state.activeTab] : []),
+    },
+    commands: { onCommand: { addListener: (f) => handlers.command.push(f) } },
     action: {
       setBadgeText: async (o) => void state.badge.push({ ...o }),
       setBadgeBackgroundColor: async () => {},
@@ -291,6 +296,7 @@ function freshState() {
     cookieAsked: [],
     offline: false,
     page: { anchors: [], selection: null },
+    activeTab: null,
   };
 }
 
@@ -432,7 +438,8 @@ async function runLinks({ magnets = true, respond }) {
     section('1. the extension finds the app');
     const appPort = (await snapshot()).bridge_port;
     const pong = await worker.send({ type: 'ping' });
-    check('ping answers with the port, version and bridge level of this app', pong && pong.ok === true && pong.port === appPort && pong.bridge >= 2 && /^\d+\.\d+\.\d+/.test(pong.version), { pong, appPort });
+    check('ping answers with the port, version and bridge level of this app', pong && pong.ok === true && pong.port === appPort && pong.bridge >= 3 && /^\d+\.\d+\.\d+/.test(pong.version), { pong, appPort });
+    check('ping also tells the theme of the app, and the extension keeps it for when the app is off', pong.theme === 'dark' && state.store.local.theme === 'dark', { theme: pong.theme, stored: state.store.local.theme });
     check('the port is remembered', state.store.local.port === appPort, state.store.local);
     check('context menus were registered on install', await (async () => {
       for (const f of worker.handlers.installed) f({ reason: 'install' });
@@ -500,6 +507,101 @@ async function runLinks({ magnets = true, respond }) {
     check('ping reports offline', offPing && offPing.ok === false && offPing.port === null, offPing);
     state.offline = false;
     state.store.local.intercept = false;
+
+    // ───────────── 4b. rules for what is taken over ─────────────
+    section('4b. rules: file types, size and sites');
+    const rulesCtx = vm.createContext({ console, URL });
+    for (const f of ['sites.js', 'shared.js']) vm.runInContext(fs.readFileSync(path.join(EXT, f), 'utf8'), rulesCtx, { filename: f });
+    const R = rulesCtx.FourRT;
+    const take = (settings, dl) => R.shouldTakeOver({ intercept: true, ...settings }, { url: 'https://dl.example.com/files/setup.zip', referrer: 'https://www.example.com/get', filename: 'setup.zip', totalBytes: 50 * 1048576, ...dl });
+    check('rules: the switch off takes nothing, the defaults take everything', R.shouldTakeOver({ intercept: false }, { url: 'https://a.test/x.zip' }) === false && take({}, {}) === true);
+    check('rules: "only these types" keeps the others in the browser', take({ typeMode: 'only', types: 'ZIP, .rar' }, {}) === true && take({ typeMode: 'only', types: 'rar, iso' }, {}) === false && take({ typeMode: 'only', types: 'rar' }, { filename: 'a.RAR', url: 'https://a.test/dl?id=1' }) === true);
+    check('rules: "everything except" leaves the listed types', take({ typeMode: 'except', types: 'zip' }, {}) === false && take({ typeMode: 'except', types: 'pdf' }, {}) === true);
+    check('rules: an empty type list means no rule', take({ typeMode: 'only', types: '' }, {}) === true && take({ typeMode: 'except', types: ' , ' }, {}) === true);
+    check('rules: small files stay with the browser, an unknown size is taken over', take({ minSizeMB: 100 }, {}) === false && take({ minSizeMB: 10 }, {}) === true && take({ minSizeMB: 100 }, { totalBytes: -1 }) === true && take({ minSizeMB: 100 }, { totalBytes: 0 }) === true);
+    check('rules: excluded sites (also sub-domains, also by referrer) are left alone', take({ excludeSites: 'example.com' }, {}) === false && take({ excludeSites: 'https://www.other.org/, *.example.com' }, {}) === false && take({ excludeSites: 'other.org' }, {}) === true && take({ excludeSites: 'example.com' }, { url: 'https://cdn.net/x.zip', referrer: 'https://app.example.com/' }) === false && take({ excludeSites: 'ample.com' }, {}) === true);
+    check('rules: a .torrent file is taken over whatever the type and size rules say, but not from an excluded site', take({ typeMode: 'only', types: 'zip', minSizeMB: 500 }, { url: 'https://a.test/x.torrent', filename: 'x.torrent', totalBytes: 9000 }) === true && take({ excludeSites: 'a.test' }, { url: 'https://a.test/x.torrent' }) === false);
+    check('rules: bad stored values are repaired', R.normalizeSettings({ typeMode: 'bogus', minSizeMB: -5, magnets: undefined }).typeMode === 'all' && R.normalizeSettings({ minSizeMB: 'abc' }).minSizeMB === 0 && R.normalizeSettings(null).magnets === true);
+
+    // the popup and the options page: every colour variable they use is one the theme sets, every id they look up exists
+    const extFile = (n) => fs.readFileSync(path.join(EXT, n), 'utf8');
+    const themeVars = new Set([...extFile('themes.js').matchAll(/'(--[a-z0-9-]+)'/g)].map((m) => m[1]));
+    const usedVars = new Set();
+    for (const f of ['ui.css', 'popup.html', 'options.html']) for (const m of extFile(f).matchAll(/var\((--[a-z0-9-]+)/g)) usedVars.add(m[1]);
+    const unthemed = [...usedVars].filter((v) => !themeVars.has(v));
+    check('popup/options only use colour variables that every theme sets', themeVars.size >= 15 && unthemed.length === 0, unthemed);
+    for (const [page, script] of [['popup.html', 'popup.js'], ['options.html', 'options.js']]) {
+      const html = extFile(page);
+      const have = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]));
+      const wanted = new Set([...extFile(script).matchAll(/\$\("([^"]+)"\)/g)].map((m) => m[1]));
+      for (const m of extFile(script).matchAll(/\$\(`([a-z-]+)-\$\{/g)) for (const t of ['page', 'downloads']) wanted.add(`${m[1]}-${t}`);
+      const missing = [...wanted].filter((id) => !have.has(id));
+      check(`${script} only looks up elements that ${page} has`, wanted.size > 5 && missing.length === 0, missing);
+    }
+    const ids = [...extFile('manifest.json').matchAll(/"(?:page|service_worker|default_popup)":\s*"([^"]+)"/g)].map((m) => m[1]);
+    check('the files named in the manifest exist', ids.length >= 3 && ids.every((f) => fs.existsSync(path.join(EXT, f))), ids);
+
+    // the same rules, through the real "download started" handler
+    state.store.local.intercept = true;
+    state.cancelled.length = 0;
+    const ruleCases = [
+      ['file type not on the list', { typeMode: 'only', types: 'zip' }],
+      ['a listed type that is excluded', { typeMode: 'except', types: 'bin' }],
+      ['smaller than the minimum', { minSizeMB: 5 }],
+      ['from an excluded site', { excludeSites: '127.0.0.1' }],
+    ];
+    for (const [label, rule] of ruleCases) {
+      Object.assign(state.store.local, { typeMode: 'all', types: '', minSizeMB: 0, excludeSites: '' }, rule);
+      for (const f of worker.handlers.created) await f(cr({ id: 60, url: `${BASE}/ctx.bin`, finalUrl: `${BASE}/ctx.bin`, totalBytes: 500000 }));
+      check(`the browser keeps the download: ${label}`, state.cancelled.length === 0 && !(await itemByName('ctx.bin')), state.cancelled);
+    }
+    Object.assign(state.store.local, { intercept: false, typeMode: 'all', types: '', minSizeMB: 0, excludeSites: '' });
+
+    // ───────────── 4c. the list and the controls in the popup ─────────────
+    section('4c. download list and pause / resume from the popup');
+    const big = await worker.send({ type: 'download', url: `${BASE}/slow.bin?list=1`, referer: pageUrl });
+    check('a slow download is added for the list test', big && big.ok === true, big);
+    const listing = await worker.send({ type: 'downloads' });
+    const row = listing.items && listing.items.find((d) => d.id === big.id);
+    check('the app lists its downloads for the extension', listing.ok === true && row && row.filename === 'slow.bin' && listing.total >= 3 && listing.active >= 1, listing);
+    check('the list has what the popup shows (status, size, done, speed) and no addresses or paths', row && ['status', 'total', 'done', 'speed', 'eta', 'torrent', 'media', 'error'].every((k) => k in row) && !/127\.0\.0\.1|save_path|\\Users|Downloads|cookie/i.test(JSON.stringify(listing).replace(new RegExp(`:${HTTP_PORT}`, 'g'), '')), JSON.stringify(row));
+    check('active downloads come first', listing.items[0].status !== 'completed', listing.items.map((d) => d.status));
+    const ctl = (action, id) => worker.send({ type: 'control', action, id });
+    check('pause works', (await ctl('pause', big.id)).ok === true);
+    await waitFor(async () => (await itemByName('slow.bin'))?.status === 'paused', 8000, 100, 'slow.bin paused');
+    check('the list shows it as paused', (await worker.send({ type: 'downloads' })).items.find((d) => d.id === big.id).status === 'paused');
+    check('resume works', (await ctl('resume', big.id)).ok === true);
+    await waitFor(async () => ['downloading', 'probing', 'queued'].includes((await itemByName('slow.bin'))?.status), 8000, 100, 'slow.bin running again');
+    check('pause all and resume all work without an id', (await ctl('pause_all')).ok === true && (await waitFor(async () => (await itemByName('slow.bin'))?.status === 'paused', 8000, 100, 'paused by pause_all'), true) && (await ctl('resume_all')).ok === true);
+    const badOpen = await ctl('open', big.id);
+    check('opening an unfinished file is refused with a reason', badOpen.ok === false && /not finished|not on disk/i.test(badOpen.error), badOpen);
+    const badId = await ctl('reveal', 'nope');
+    check('an unknown download is reported', badId.ok === false && /not found/i.test(badId.error), badId);
+    check('an unknown action is reported', (await ctl('format-c', big.id)).ok === false && (await ctl('pause', '')).ok === false);
+    const badPause = await ctl('pause', 'nope');
+    check('pausing or resuming a download that is not in the list is an error too', badPause.ok === false && /not found/i.test(badPause.error) && (await ctl('resume', 'nope')).ok === false, badPause);
+    const shown = await ctl('show');
+    check('"show" brings the 4RT window forward', shown.ok === true, shown);
+    await invoke('remove_download', { id: big.id, deleteFile: true });
+
+    // ───────────── 4d. keyboard shortcuts ─────────────
+    section('4d. keyboard shortcuts');
+    state.badge.length = 0;
+    for (const f of worker.handlers.command) await f('toggle-intercept');
+    check('the shortcut turns "take over downloads" on and says so on the icon', state.store.local.intercept === true && state.badge.some((b) => b.text === 'ON'), [state.store.local.intercept, state.badge]);
+    for (const f of worker.handlers.command) await f('toggle-intercept');
+    check('and off again', state.store.local.intercept === false && state.badge.some((b) => b.text === 'OFF'), state.badge);
+    await closeAdd();
+    state.activeTab = { id: 9, url: `${BASE}/library/page.html` };
+    for (const f of worker.handlers.command) await f('send-page');
+    await waitFor(() => dialogOpen(), 8000, 150, 'add dialog from the send-page shortcut');
+    check('"send this page" opens an ordinary page in the Add window', await dialogOpen());
+    await closeAdd();
+    state.activeTab = { id: 9, url: 'chrome://extensions' };
+    state.badge.length = 0;
+    for (const f of worker.handlers.command) await f('send-page');
+    check('and does nothing but flash an error for a browser page', state.badge.some((b) => b.text === '!'), state.badge);
+    state.activeTab = null;
 
     // ───────────── 5. .torrent file from the browser ─────────────
     section('5. a .torrent file is fetched by the browser and opened in the Add window');

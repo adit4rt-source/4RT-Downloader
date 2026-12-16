@@ -21,6 +21,12 @@ Close 4RT first — it is a single-instance app, and the tests start their own c
 | `ext` | `ext_e2e.js` | The extension's service worker and magnet-click script (run unchanged in a sandbox with a fake `chrome` API) talking to the real app: cookies/referer forwarding, duplicates, taking over browser downloads, `.torrent` files, magnet links, "send links of this page / selection", detected media. |
 | `idm` | `idm_e2e.js` | The IDM-style features: "New download" for a browser download (Start / Later / Cancel, category → folder, same link twice, 4RT's own title bar and a window as tall as its card), the progress window (connections, pause/resume, hide details) turning into "Download complete" ("Don't show again"), the compact list, checksums (MD5/SHA-256, wrong hash, UI dialog), the scheduler (start and stop times, validation) and "When done" (sleep as a dry run, cancel, quit). |
 
+The extension also has a real-Firefox test that is not part of `run-all` (it needs Firefox installed; set
+`FIREFOX_EXE` if it is not in `C:\Program Files`): `node tests/e2e/firefox_e2e.js`. It packs the Firefox
+build, loads it into Firefox over Marionette with a throw-away profile, and checks the popup and options page
+against a real app (offline and online, including the theme the app reports and that a web page cannot reach
+the bridge). Firefox shows no window (headless).
+
 ## Safety
 
 - The app always runs with `FOURRT_DATA_DIR` pointing into a scratch folder (`%TEMP%\4rt-e2e`, or

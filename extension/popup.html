@@ -3,185 +3,144 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>4RT</title>
+  <title>4RT Downloader</title>
+  <link rel="stylesheet" href="ui.css" />
   <style>
-    :root {
-      color-scheme: light dark;
-      --bg: #f5f6f8;
-      --surface: #ffffff;
-      --surface-hover: #eef0f4;
-      --border: #e1e4ea;
-      --text: #111318;
-      --muted: #585f6e;
-      --accent: #2563eb;
-      --ok: #16a34a;
-      --warn: #b45309;
-      --err: #dc2626;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #111215;
-        --surface: #181a20;
-        --surface-hover: #20232b;
-        --border: #262932;
-        --text: #eceef2;
-        --muted: #9097a6;
-        --accent: #3b82f6;
-        --ok: #22c55e;
-        --warn: #f59e0b;
-        --err: #f87171;
-      }
-    }
-    [hidden] { display: none !important; }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      width: 340px;
-      padding: 12px;
-      font-family: "Segoe UI", system-ui, sans-serif;
-      font-size: 12.5px;
-      background: var(--bg);
-      color: var(--text);
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .title { font-weight: 600; font-size: 13px; }
-    .title small { font-weight: 400; color: var(--muted); font-size: 11px; margin-left: 4px; }
-    .status { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
-    .status::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--muted); }
-    .status.online { color: var(--ok); }
-    .status.online::before { background: var(--ok); }
-    .status.offline { color: var(--err); }
-    .status.plain::before { display: none; }
-    .status.offline::before { background: var(--err); }
-    .kicker { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
-    .page-title { font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
-    .q-btn {
-      padding: 6px 4px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      background: var(--bg);
-      color: var(--text);
-      font: 500 11.5px "Segoe UI", system-ui, sans-serif;
-      cursor: pointer;
-      text-align: center;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    .q-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-hover); }
-    .q-btn:disabled { opacity: 0.45; cursor: default; }
-    .primary-btn {
-      width: 100%;
-      height: 31px;
-      border: none;
-      border-radius: 5px;
-      background: var(--accent);
-      color: #fff;
-      font: 500 12px "Segoe UI", system-ui, sans-serif;
-      cursor: pointer;
-    }
-    .primary-btn:hover { filter: brightness(1.08); }
-    .ghost-btn {
-      width: 100%;
-      height: 29px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      background: transparent;
-      color: var(--text);
-      font: 12px "Segoe UI", system-ui, sans-serif;
-      cursor: pointer;
-    }
-    .ghost-btn:hover:not(:disabled) { background: var(--surface-hover); }
-    .ghost-btn:disabled { opacity: 0.5; cursor: default; }
-    .sniff-list { display: flex; flex-direction: column; gap: 5px; max-height: 170px; overflow-y: auto; }
-    .sniff-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 8px;
-      border: 1px solid var(--border);
-      border-radius: 5px;
-      background: var(--bg);
-    }
-    .sniff-meta { min-width: 0; flex: 1; }
-    .sniff-name { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .sniff-sub { font-size: 10.5px; color: var(--muted); font-family: Consolas, monospace; }
-    .dl-mini {
-      padding: 4px 8px;
-      border: none;
-      border-radius: 4px;
-      background: var(--accent);
-      color: #fff;
-      font: 11px "Segoe UI", system-ui, sans-serif;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .dl-mini:disabled { opacity: 0.6; cursor: default; }
-    label.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; cursor: pointer; }
-    label.switch-row span small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 1px; }
-    .msg { font-size: 11.5px; color: var(--accent); text-align: right; }
-    .msg.bad { color: var(--err); }
-    .notice { font-size: 11.5px; line-height: 1.45; color: var(--warn); }
-    .actions { display: flex; flex-direction: column; gap: 6px; }
+    body { width: 380px; display: flex; flex-direction: column; font-size: 12.5px; }
+    .top { display: flex; align-items: center; gap: 8px; padding: 10px 10px 8px; }
+    .brand { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+    .brand img { width: 26px; height: 26px; border-radius: var(--radius-sm); }
+    .brand b { font-family: var(--display); font-size: 13.5px; display: block; line-height: 1.1; }
+    .brand small { color: var(--muted); font-size: 10.5px; }
+    .body { padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+
+    .tabs { display: flex; gap: 2px; padding: 0 10px; border-bottom: 1px solid var(--border); }
+    .tab { background: none; border: 0; border-bottom: 2px solid transparent; padding: 7px 10px 8px; color: var(--muted); font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .tab:hover { color: var(--text); }
+    .tab[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+    .count { background: var(--accent); color: var(--accent-text); font-size: 10.5px; min-width: 17px; padding: 0 5px; border-radius: 99px; text-align: center; line-height: 17px; }
+    .count:empty { display: none; }
+
+    .page-title { font-weight: 600; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; word-break: break-word; }
+    .grid { display: flex; flex-wrap: wrap; gap: 5px; }
+    .q-btn { padding: 5px 9px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface-2); font-size: 11.5px; }
+    .q-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+    .group-title { font-size: 10.5px; color: var(--muted); margin: 2px 0 4px; font-weight: 600; }
+    .stack { display: flex; flex-direction: column; gap: 6px; }
+
+    .sniff-list { display: flex; flex-direction: column; gap: 4px; max-height: 130px; overflow: auto; }
+    .sniff-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 7px; background: var(--surface-2); border-radius: var(--radius-sm); }
+    .sniff-meta { min-width: 0; }
+    .sniff-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sniff-sub { color: var(--muted); font-size: 10.5px; }
+
+    .actions { display: flex; flex-direction: column; gap: 4px; }
+    .action { justify-content: flex-start; width: 100%; padding: 8px 10px; }
+    .action .ic { color: var(--accent); }
+
+    .quick { display: flex; flex-direction: column; gap: 8px; padding: 9px 10px; }
+
+    /* the downloads tab */
+    .summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .summary .big { font-family: var(--display); font-size: 15px; font-weight: 700; }
+    .summary .sub { color: var(--muted); font-size: 11px; }
+    .dl-list { display: flex; flex-direction: column; gap: 6px; max-height: 330px; overflow: auto; padding-right: 2px; }
+    .dl { display: flex; gap: 9px; align-items: center; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .dl-ic { width: 28px; height: 28px; border-radius: var(--radius-sm); display: grid; place-items: center; flex: none; background: var(--surface-2); color: var(--accent); }
+    .dl[data-status="completed"] .dl-ic { color: var(--ok); }
+    .dl[data-status="error"] .dl-ic { color: var(--err); }
+    .dl[data-status="paused"] .dl-ic, .dl[data-status="queued"] .dl-ic { color: var(--muted); }
+    .dl-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .dl-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dl-bar { height: 4px; border-radius: 99px; background: var(--border); overflow: hidden; }
+    .dl-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width 0.4s linear; }
+    .dl[data-status="paused"] .dl-fill { background: var(--muted); }
+    .dl[data-status="error"] .dl-fill { background: var(--err); }
+    .dl-sub { color: var(--muted); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .dl[data-status="error"] .dl-sub { color: var(--err); }
+    .dl-actions { display: flex; gap: 2px; flex: none; }
+    .empty { text-align: center; color: var(--muted); padding: 22px 12px; line-height: 1.55; }
+    .empty .ic { width: 26px; height: 26px; margin-bottom: 6px; color: var(--border-strong); }
   </style>
 </head>
 <body>
-  <div class="card">
-    <div class="row">
-      <span class="title">4RT<small id="version"></small></span>
-      <span class="status" id="status">Checking…</span>
+  <header class="top">
+    <div class="brand">
+      <img src="icons/icon48.png" alt="" />
+      <div><b>4RT Downloader</b><small id="version">Browser bridge</small></div>
     </div>
+    <span class="pill" id="status"><i class="dot"></i><span id="status-text">Checking…</span></span>
+    <button class="icon-btn" id="open-app" type="button" title="Open 4RT" aria-label="Open 4RT"></button>
+    <button class="icon-btn" id="open-options" type="button" title="Settings" aria-label="Settings"></button>
+  </header>
+
+  <div class="body" style="padding-top:0">
     <div class="notice" id="notice" hidden></div>
-    <label class="switch-row">
-      <span>Take over browser downloads<small>Files you download are handled by 4RT instead</small></span>
-      <input type="checkbox" id="intercept" />
-    </label>
-    <label class="switch-row">
-      <span>Open magnet links in 4RT<small>A click on a magnet link opens the Add window</small></span>
-      <input type="checkbox" id="magnets" />
-    </label>
-  </div>
-
-  <!-- A page from a site 4RT can fetch media from (YouTube, SoundCloud, TikTok, …) -->
-  <div class="card" id="page-section" hidden>
-    <div class="row">
-      <span class="kicker" id="site-badge">Media</span>
-      <span class="msg" id="feedback"></span>
+    <div class="notice" id="perm" hidden>
+      <span>Firefox needs your OK before the extension can see pages (to find videos and use your login for downloads).</span>
+      <button class="btn small primary" id="grant" type="button">Allow</button>
     </div>
-    <div class="page-title" id="page-title">-</div>
-    <div id="presets"></div>
   </div>
 
-  <!-- Files and streams seen loading on this page -->
-  <div class="card" id="sniff-section" hidden>
-    <div class="row">
-      <span class="kicker">Detected on this page</span>
-      <span class="status plain" id="sniff-count">0</span>
+  <nav class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tab-btn-page" data-tab="page" aria-selected="true">This page</button>
+    <button class="tab" role="tab" id="tab-btn-downloads" data-tab="downloads" aria-selected="false">Downloads <span class="count" id="dl-count"></span></button>
+  </nav>
+
+  <main class="body" style="padding-top:10px">
+    <section id="tab-page" class="stack" role="tabpanel">
+      <!-- A page from a site 4RT can fetch media from (YouTube, SoundCloud, TikTok, …) -->
+      <div class="card" id="page-section" hidden>
+        <div class="row">
+          <span class="kicker" id="site-badge">Media</span>
+          <span class="msg" id="feedback"></span>
+        </div>
+        <div class="page-title" id="page-title">-</div>
+        <div id="presets"></div>
+      </div>
+
+      <!-- Files and streams seen loading on this page -->
+      <div class="card" id="sniff-section" hidden>
+        <div class="row">
+          <span class="kicker">Detected on this page</span>
+          <span class="muted" id="sniff-count">0</span>
+        </div>
+        <div class="sniff-list" id="sniff-list"></div>
+      </div>
+
+      <div class="actions" id="actions"></div>
+      <div class="msg" id="action-msg"></div>
+    </section>
+
+    <section id="tab-downloads" class="stack" role="tabpanel" hidden>
+      <div class="summary">
+        <div><div class="big" id="sum-speed">–</div><div class="sub" id="sum-sub"></div></div>
+        <div class="row" style="gap:4px">
+          <button class="btn small" id="pause-all" type="button">Pause all</button>
+          <button class="btn small" id="resume-all" type="button">Resume all</button>
+        </div>
+      </div>
+      <div class="dl-list" id="dl-list"></div>
+      <div class="empty" id="dl-empty" hidden></div>
+      <div class="msg" id="dl-msg"></div>
+    </section>
+
+    <div class="card quick">
+      <label class="switch">
+        <span class="text">Take over browser downloads<small>Files you download are handled by 4RT instead</small></span>
+        <input type="checkbox" id="intercept" />
+      </label>
+      <label class="switch">
+        <span class="text">Open magnet links in 4RT<small>A click on a magnet link opens the Add window</small></span>
+        <input type="checkbox" id="magnets" />
+      </label>
     </div>
-    <div class="sniff-list" id="sniff-list"></div>
-  </div>
-
-  <div class="actions">
-    <button class="ghost-btn" id="send-links">Send the file links of this page</button>
-    <button class="ghost-btn" id="send-selection">Send the links in the selected text</button>
-    <button class="ghost-btn" id="send-page">Open this page in 4RT</button>
-    <div class="msg" id="action-msg"></div>
-  </div>
+  </main>
 
   <script src="sites.js"></script>
+  <script src="shared.js"></script>
+  <script src="themes.js"></script>
+  <script src="dom.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

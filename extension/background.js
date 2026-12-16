@@ -4,7 +4,8 @@
  * on the page, magnet links, .torrent files) and hands them to the 4RT desktop app through the
  * app's loopback bridge on 127.0.0.1. Nothing is sent anywhere else.
  */
-importScripts("sites.js");
+// A Chrome service worker loads its helpers here; Firefox lists them under "background.scripts" instead.
+if (typeof importScripts === "function") importScripts("sites.js", "shared.js");
 
 const FourRT = globalThis.FourRT;
 
@@ -47,7 +48,9 @@ async function findBridge() {
       if (info) {
         cachedPort = port;
         if (saved !== port) await chrome.storage.local.set({ port });
-        return { port, version: info.version || "", bridge: info.bridge || 1 };
+        const theme = typeof info.theme === "string" ? info.theme : "";
+        if (theme) chrome.storage.local.set({ theme }).catch(() => {});
+        return { port, version: info.version || "", bridge: info.bridge || 1, theme };
       }
     } catch {
       // next port
@@ -79,6 +82,21 @@ async function bridgePost(path, body) {
   } catch (e) {
     cachedPort = null;
     return { ok: false, error: e && e.name === "TimeoutError" ? "4RT did not answer in time" : "Could not reach 4RT" };
+  }
+}
+
+/** GETs JSON from the app. Always resolves to an object with `ok`; never throws. */
+async function bridgeGet(path) {
+  const bridge = await findBridge();
+  if (!bridge) return { ok: false, offline: true, error: "4RT is not running. Start the app and try again." };
+  try {
+    const res = await fetch(`http://127.0.0.1:${bridge.port}${path}`, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
+    const json = await res.json().catch(() => null);
+    if (json && typeof json === "object") return json;
+    return { ok: false, error: `4RT answered with HTTP ${res.status}` };
+  } catch {
+    cachedPort = null;
+    return { ok: false, error: "Could not reach 4RT" };
   }
 }
 
@@ -213,7 +231,7 @@ function updateBadge(tabId) {
 
 /** A short message in the toolbar icon: "ok", "dup" (already in the list) or "!" (failed). */
 function flash(tabId, kind) {
-  const look = { ok: ["✓", "#16a34a"], dup: ["DUP", "#d97706"], err: ["!", "#dc2626"] }[kind] || ["", "#2563eb"];
+  const look = { ok: ["✓", "#16a34a"], dup: ["DUP", "#d97706"], err: ["!", "#dc2626"], on: ["ON", "#16a34a"], off: ["OFF", "#6b7280"] }[kind] || ["", "#2563eb"];
   const target = tabId != null && tabId >= 0 ? { tabId } : {};
   chrome.action.setBadgeText({ ...target, text: look[0] }).catch(() => {});
   chrome.action.setBadgeBackgroundColor({ ...target, color: look[1] }).catch(() => {});
@@ -357,13 +375,15 @@ chrome.contextMenus.onClicked.addListener(async (info, tab) => {
 
 chrome.downloads.onCreated.addListener(async (item) => {
   try {
-    const { intercept } = await chrome.storage.local.get("intercept");
-    if (!intercept || item.byExtensionId) return;
+    const settings = FourRT.normalizeSettings(await chrome.storage.local.get(Object.keys(FourRT.DEFAULTS)));
+    if (!settings.intercept || item.byExtensionId) return;
     const url = item.finalUrl || item.url;
     if (!url || !/^https?:\/\//i.test(url)) return;
 
     const isTorrent = item.mime === "application/x-bittorrent" || TORRENT_RE.test(url);
     const name = item.filename ? item.filename.split(/[\\/]/).pop() : null;
+    const wanted = FourRT.shouldTakeOver(settings, { url, referrer: item.referrer, filename: name, totalBytes: item.totalBytes, mime: item.mime });
+    if (!wanted) return; // the browser carries on with its own download
     const res = isTorrent ? await sendTorrentFile(url, item.referrer) : await sendTo4RT({ url, filename: name, referer: item.referrer || null });
     if (res && (res.ok || res.duplicate)) {
       // 4RT has it (or already had it): the browser must not download it a second time.
@@ -381,6 +401,29 @@ chrome.downloads.onCreated.addListener(async (item) => {
   }
 });
 
+// ───────────────────────────── keyboard shortcuts ─────────────────────────────
+
+if (chrome.commands && chrome.commands.onCommand) {
+  chrome.commands.onCommand.addListener(async (command) => {
+    if (command === "toggle-intercept") {
+      const now = FourRT.normalizeSettings(await chrome.storage.local.get(Object.keys(FourRT.DEFAULTS))).intercept;
+      await chrome.storage.local.set({ intercept: !now });
+      flash(null, !now ? "on" : "off");
+      return;
+    }
+    if (command !== "send-page") return;
+    const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+    const url = tab && tab.url;
+    if (!url || !FourRT.isDownloadable(url)) return flash(null, "err");
+    // A video or music page goes in at the best quality; anything else opens in the Add window.
+    const media = FourRT.classify(url);
+    const res = media
+      ? await sendTo4RT({ url, referer: url, forceMedia: true, mediaOptions: FourRT.mediaOptions(media.audioFirst ? "audio" : "auto", media.audioFirst ? "192" : "best") })
+      : await openIn4RT({ url });
+    flash(tab.id, res && res.ok ? "ok" : res && res.duplicate ? "dup" : "err");
+  });
+}
+
 // ───────────────────────────── messages from the popup and the page ─────────────────────────────
 
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
@@ -390,7 +433,11 @@ chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   };
   switch (msg && msg.type) {
     case "ping":
-      return reply(findBridge().then((b) => (b ? { ok: true, port: b.port, version: b.version, bridge: b.bridge } : { ok: false, port: null })));
+      return reply(findBridge().then((b) => (b ? { ok: true, port: b.port, version: b.version, bridge: b.bridge, theme: b.theme } : { ok: false, port: null })));
+    case "downloads":
+      return reply(bridgeGet("/downloads"));
+    case "control":
+      return reply(bridgePost("/control", { action: String(msg.action || ""), id: msg.id || null }));
     case "get-tab-media":
       return reply(sniffedLoaded.then(() => ({ items: sniffed.get(msg.tabId) || [] })));
     case "download":

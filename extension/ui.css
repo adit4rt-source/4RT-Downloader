@@ -1,0 +1,75 @@
+/* Look shared by the toolbar popup and the options page. The colours come from the theme chosen in the
+   4RT app (themes.js sets the variables on <html>); the values below are only what shows before that. */
+:root {
+  color-scheme: dark;
+  --bg: #0f1115;
+  --surface: #161920;
+  --surface-2: #1b1f27;
+  --hover: #222733;
+  --border: #252a35;
+  --border-strong: #343b49;
+  --text: #e9ebf0;
+  --muted: #9aa2b1;
+  --accent: #4c8dff;
+  --accent-text: #ffffff;
+  --ok: #34c77b;
+  --warn: #e6b422;
+  --err: #f0565b;
+  --radius: 8px;
+  --radius-sm: 5px;
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --display: "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme]) {
+    color-scheme: light;
+    --bg: #f3f5f8; --surface: #ffffff; --surface-2: #f6f7fa; --hover: #eceff4; --border: #e1e5ec; --border-strong: #ccd2dd;
+    --text: #14171d; --muted: #566072; --accent: #2563eb; --ok: #138a4b; --warn: #a8780a; --err: #d12f35;
+  }
+}
+[hidden] { display: none !important; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: var(--font); font-size: 12.5px; background: var(--bg); color: var(--text); line-height: 1.35; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: 0.55; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+svg.ic { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.kicker { font-size: 10.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 11px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); background: var(--surface-2); }
+.btn:hover:not(:disabled) { background: var(--hover); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+.btn.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+.btn.small { padding: 4px 9px; font-size: 11.5px; }
+.icon-btn { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius-sm); border: 1px solid transparent; background: transparent; color: var(--muted); }
+.icon-btn:hover:not(:disabled) { background: var(--hover); color: var(--text); border-color: var(--border); }
+
+.pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--muted); padding: 3px 9px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface); white-space: nowrap; }
+.pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); }
+.pill.online { color: var(--ok); }
+.pill.online .dot { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in srgb, var(--ok) 22%, transparent); }
+.pill.offline { color: var(--err); }
+.pill.offline .dot { background: var(--err); }
+
+.notice { font-size: 11.5px; line-height: 1.45; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid color-mix(in srgb, var(--warn) 45%, transparent); background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--text); display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.msg { font-size: 11.5px; color: var(--accent); min-height: 1em; }
+.msg.bad { color: var(--err); }
+
+/* a switch */
+label.switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; }
+label.switch .text small { display: block; color: var(--muted); font-size: 11px; margin-top: 1px; }
+.switch input { appearance: none; flex: none; width: 34px; height: 19px; border-radius: 99px; background: var(--border-strong); position: relative; cursor: pointer; transition: background 0.15s; }
+.switch input::after { content: ""; position: absolute; top: 2px; left: 2px; width: 15px; height: 15px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,0.4); transition: transform 0.15s; }
+.switch input:checked { background: var(--accent); }
+.switch input:checked::after { transform: translateX(15px); background: var(--accent-text); }
+
+.field { display: flex; flex-direction: column; gap: 4px; }
+.field > span { font-weight: 600; }
+.field small { color: var(--muted); font-size: 11px; }
+input[type="text"], input[type="number"], textarea, select { width: 100%; padding: 7px 9px; background: var(--bg); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); }
+textarea { resize: vertical; min-height: 64px; }

@@ -117,7 +117,7 @@ Paste almost any link and 4RT works out what it is: a file, a video or a song fr
 - A compact table like IDM's list — file name, size, status, time left, transfer rate, last try,
   description, with sortable columns — or the detailed two-line list (toolbar button).
 
-**Browser extension** (Chrome, Edge, Brave and other Chromium browsers) — see [Extension](#browser-extension)
+**Browser extension** (Chrome, Edge, Brave, other Chromium browsers and Firefox) — see [Extension](#browser-extension)
 
 **Interface**
 - Ten themes, for the main window and the download windows alike: Dark, Light, **Modern** (glass and
@@ -168,28 +168,56 @@ The torrent engine is [`librqbit`](https://github.com/ikatson/rqbit), linked int
 
 ## Browser extension
 
-The extension in [`extension/`](extension) works in Chrome, Edge, Brave, Opera and Vivaldi (Manifest V3).
-Firefox is not supported.
+The extension in [`extension/`](extension) works in Chrome, Edge, Brave, Opera and Vivaldi (Manifest V3), and
+in Firefox 128 or newer (the Firefox build is tested in Firefox 162 against the real app).
 
-**Install**
+<p align="center">
+  <img src="docs/images/ext-popup-page.png" alt="Popup on a video page" width="32%">
+  <img src="docs/images/ext-popup-downloads.png" alt="Popup with the live download list" width="32%">
+  <img src="docs/images/ext-popup-pixel.png" alt="The same popup in the Pixel theme" width="32%">
+</p>
+
+**Install in Chrome, Edge, Brave, Opera, Vivaldi**
 1. Start 4RT (it keeps running in the tray when its window is closed).
-2. Open `chrome://extensions` (or `edge://extensions`), switch on **Developer mode**.
-3. Choose **Load unpacked** and select the `extension` folder.
+2. Download `4rt-downloader-chrome-<version>.zip` from the [latest release](https://github.com/adit4rt-source/4RT-Downloader/releases/latest) and unzip it
+   (or use the `extension` folder of this repository).
+3. Open `chrome://extensions` (or `edge://extensions`), switch on **Developer mode**, choose **Load unpacked**
+   and select the unzipped folder.
+
+**Install in Firefox**
+1. Download `4rt-downloader-firefox-<version>.zip` from the release.
+2. Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on…** and pick the zip.
+3. Accept the permissions Firefox lists (it needs to see pages to find videos and to use your login for
+   downloads). If you ever switch that off in `about:addons`, the popup shows an **Allow** button.
+
+Firefox forgets a temporary add-on when it closes, and the release builds of Firefox only keep add-ons that
+Mozilla has signed. Until 4RT's extension is listed on addons.mozilla.org, use Firefox Developer Edition or
+Nightly (set `xpinstall.signatures.required` to `false`) for a permanent install.
 
 **What it does**
-- **Take over downloads** (toggle in the popup, off by default): files the browser starts to download go to
-  4RT instead, including the browser's login cookie, referer and user agent so protected links keep
-  working. If 4RT is not running, the browser downloads normally.
-- **Magnet links**: a click on any `magnet:` link opens 4RT's *Add* window (toggle in the popup). `.torrent`
-  files are fetched by the browser (with your login) and handed to 4RT, so private trackers work.
-- **"Download with 4RT"** button over videos, with the quality list for that video; right-click menu for links,
-  videos, audio and images.
+- **Popup**: wears the theme you chose in the app. *This page* shows quality buttons for video and music pages
+  (with sizes from 4RT) and everything the page loaded; *Downloads* is a live list of your downloads with
+  speed and time left, **pause / resume** (each one, or all), **open file** and **show in folder**.
+- **Take over downloads** (off by default): files the browser starts to download go to 4RT instead, including
+  the browser's login cookie, referer and user agent so protected links keep working. If 4RT is not running,
+  the browser downloads normally. The **Settings** page lets you choose which downloads: only (or all except)
+  some file types, a smallest size, and sites the browser keeps. Torrent files are always taken over.
+- **Magnet links**: a click on any `magnet:` link opens 4RT's *Add* window. `.torrent` files are fetched by
+  the browser (with your login) and handed to 4RT, so private trackers work.
+- **"Download with 4RT"** button over videos, with the quality list for that video (can be switched off in the
+  settings); right-click menu for links, videos, audio and images.
 - **Send many links**: right-click → *Send the file links of this page* or *Send the links in the selection*
   — 4RT opens them in the Batch tab so you can review them first.
-- The popup lists media and files the page loaded (video streams, HLS playlists, attachments).
+- **Shortcuts** (change them in your browser's shortcut settings): `Alt+Shift+D` sends the current page
+  (video or music at best quality, anything else to the Add window), `Alt+Shift+T` turns *take over
+  downloads* on or off.
 - A link that is already in your list is refused (the icon flashes *DUP*) instead of being downloaded twice.
 
 Nothing leaves your computer: the extension only talks to `127.0.0.1`.
+
+<p align="center"><img src="docs/images/ext-options.png" alt="The extension's settings page" width="60%"></p>
+
+To build the two store packages yourself: `node scripts/pack-extension.js` (writes `dist/extension/`).
 
 ### The local bridge
 
@@ -198,10 +226,14 @@ Nothing leaves your computer: the extension only talks to `127.0.0.1`.
 - bound to loopback; the `Host` header must be `127.0.0.1` or `localhost` (defeats DNS rebinding);
 - a request with an `Origin` must come from a `chrome-extension://` or `moz-extension://` page, so no
   website can call it; `POST` bodies must be JSON (no cross-site "simple" requests); bodies are capped at 1 MiB;
-- the extension can only *add* downloads: it cannot choose the save folder, cannot start a download
+- the extension can *add* downloads, but it cannot choose the save folder, cannot start a download
   paused, and only the headers `Referer`, `Cookie`, `Authorization`, `User-Agent` and `Accept-Language`
-  are accepted;
-- routes: `GET /ping`, `POST /add`, `POST /open` (shows the Add window), `POST /probe` (media formats).
+  are accepted. It can pause and resume downloads and open or show a *finished or partial file of a
+  download in the list*, but it cannot delete anything, change settings or read the address, cookies or
+  folder of a download (the list it gets has none of them);
+- routes: `GET /ping` (version, bridge level, theme), `GET /downloads` (the short list for the popup),
+  `POST /add`, `POST /open` (shows the Add window), `POST /probe` (media formats) and `POST /control`
+  (`pause`, `resume`, `pause_all`, `resume_all`, `reveal`, `open`, `show`).
 
 ## Build and run
 

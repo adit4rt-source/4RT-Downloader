@@ -8,6 +8,25 @@
   const FourRT = globalThis.FourRT;
   if (!FourRT || !FourRT.classify) return;
 
+  // "Show the button over videos" in the options; off means this script does nothing at all.
+  let enabled = true;
+  try {
+    chrome.storage.local
+      .get("videoButton")
+      .then((r) => {
+        enabled = r.videoButton !== false;
+        if (!enabled && hostEl) hostEl.style.display = "none";
+      })
+      .catch(() => {});
+    chrome.storage.onChanged.addListener((changes, area) => {
+      if (area !== "local" || !changes.videoButton) return;
+      enabled = changes.videoButton.newValue !== false;
+      if (!enabled && hostEl) hostEl.style.display = "none";
+    });
+  } catch {
+    return; // the extension was reloaded or removed while this page stayed open
+  }
+
   let activeVideo = null;
   let hostEl = null;
   let shadow = null;
@@ -268,6 +287,7 @@
   document.addEventListener(
     "mousemove",
     (e) => {
+      if (!enabled) return;
       const vid =
         e.target?.closest?.("video") ||
         Array.from(document.querySelectorAll("video")).find((v) => {

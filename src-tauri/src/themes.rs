@@ -80,6 +80,19 @@ mod tests {
             .filter(|l| l.trim_start().starts_with("{ id: \"") && l.contains("base: \""))
             .count();
         assert_eq!(listed, THEMES.len(), "util.js lists a theme the backend does not know");
+
+        // The browser extension wears the same themes (extension/themes.js).
+        let ext = include_str!("../../extension/themes.js");
+        for (name, light, _) in THEMES {
+            let line = ext
+                .lines()
+                .find(|l| l.trim_start().starts_with(&format!("{name}: {{")))
+                .unwrap_or_else(|| panic!("{name} is missing from extension/themes.js"));
+            let base = if *light { "light" } else { "dark" };
+            assert!(line.contains(&format!("base: \"{base}\"")), "{name} should be a {base} theme in the extension");
+        }
+        let in_ext = ext.lines().filter(|l| l.contains("base: \"")).count();
+        assert_eq!(in_ext, THEMES.len(), "extension/themes.js lists a theme the backend does not know");
     }
 
     /// The Pixel theme's font travels with the app (the UI is embedded at build time, so

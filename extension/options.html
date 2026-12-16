@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>4RT Downloader — extension settings</title>
+  <link rel="stylesheet" href="ui.css" />
+  <style>
+    body { padding: 28px 16px 60px; font-size: 13.5px; }
+    .page { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+    header.hero { display: flex; align-items: center; gap: 14px; margin-bottom: 4px; }
+    header.hero img { width: 48px; height: 48px; border-radius: var(--radius); }
+    header.hero h1 { font-family: var(--display); font-size: 22px; line-height: 1.15; }
+    header.hero p { color: var(--muted); }
+    .card { padding: 16px; gap: 14px; }
+    .card h2 { font-family: var(--display); font-size: 15px; }
+    .card .lead { color: var(--muted); margin-top: -8px; }
+    .radios { display: flex; flex-direction: column; gap: 6px; }
+    .radios label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .radios input { accent-color: var(--accent); }
+    .inline { display: flex; align-items: center; gap: 8px; }
+    .inline input[type="number"] { width: 96px; }
+    dl.keys { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+    dl.keys dt { font-weight: 600; }
+    dl.keys dd { color: var(--muted); }
+    kbd { font-family: var(--font); padding: 1px 7px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: var(--radius-sm); background: var(--surface-2); color: var(--text); font-size: 12px; }
+    .saved { color: var(--ok); font-size: 12px; opacity: 0; transition: opacity 0.2s; }
+    .saved.show { opacity: 1; }
+    .status-line { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    a { color: var(--accent); }
+    .footer { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 12px; }
+    .hint { color: var(--muted); font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <img src="icons/icon128.png" alt="" />
+      <div>
+        <h1>4RT Downloader — browser extension</h1>
+        <p>Sends downloads, videos, music and torrents from your browser to the 4RT app. Nothing is sent anywhere else.</p>
+      </div>
+    </header>
+
+    <section class="card" id="connection">
+      <h2>Connection</h2>
+      <div class="status-line">
+        <span class="pill" id="status"><i class="dot"></i><span id="status-text">Checking…</span></span>
+        <button class="btn small" id="retest" type="button">Test again</button>
+      </div>
+      <div class="hint" id="conn-detail"></div>
+      <div class="notice" id="perm" hidden>
+        <span>Firefox needs your OK before the extension can see pages (to find videos and use your login for downloads).</span>
+        <button class="btn small primary" id="grant" type="button">Allow</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>General</h2>
+      <label class="switch">
+        <span class="text">Take over browser downloads<small>Files you download are handled by 4RT instead of the browser. If 4RT is not running, the browser downloads as usual.</small></span>
+        <input type="checkbox" id="intercept" />
+      </label>
+      <label class="switch">
+        <span class="text">Open magnet links in 4RT<small>A click on a magnet link opens the Add window, where you pick the files.</small></span>
+        <input type="checkbox" id="magnets" />
+      </label>
+      <label class="switch">
+        <span class="text">Show “Download with 4RT” over videos<small>A small button appears when you point at a video.</small></span>
+        <input type="checkbox" id="videoButton" />
+      </label>
+    </section>
+
+    <section class="card" id="rules">
+      <h2>What to take over</h2>
+      <div class="lead">These rules only apply when “Take over browser downloads” is on. Torrent files are always taken over.</div>
+      <div class="field">
+        <span>File types</span>
+        <div class="radios" role="radiogroup">
+          <label><input type="radio" name="typeMode" value="all" /> Every file</label>
+          <label><input type="radio" name="typeMode" value="only" /> Only these types</label>
+          <label><input type="radio" name="typeMode" value="except" /> Everything except these types</label>
+        </div>
+        <input type="text" id="types" placeholder="zip, rar, 7z, iso, exe, msi, mp4, mkv" spellcheck="false" autocomplete="off" />
+        <small>Separate the types with commas or spaces; no dots needed.</small>
+      </div>
+      <div class="field">
+        <span>Smallest file to take over</span>
+        <div class="inline"><input type="number" id="minSizeMB" min="0" step="1" /> <span class="muted">MB (0 = every size)</span></div>
+        <small>Smaller files stay with the browser. When the size is not known yet, the file is taken over.</small>
+      </div>
+      <div class="field">
+        <span>Sites the browser keeps</span>
+        <textarea id="excludeSites" placeholder="example.com&#10;intranet.company.net" spellcheck="false"></textarea>
+        <small>One site per line. A site also covers its sub-domains. Downloads that start on these sites, or come from them, are not taken over.</small>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Keyboard shortcuts</h2>
+      <dl class="keys" id="shortcuts"></dl>
+      <div class="hint" id="shortcut-hint"></div>
+    </section>
+
+    <section class="card">
+      <h2>Appearance</h2>
+      <div class="lead">The popup and this page wear the theme you chose in the 4RT app (Settings → Appearance). It is applied the next time 4RT is reachable.</div>
+      <div class="row"><span class="muted">Current theme</span><b id="theme-name">–</b></div>
+    </section>
+
+    <div class="footer">
+      <span id="about">4RT Downloader extension</span>
+      <span class="row" style="gap:12px">
+        <span class="saved" id="saved">Saved</span>
+        <button class="btn small" id="reset" type="button">Reset to defaults</button>
+      </span>
+    </div>
+  </div>
+
+  <script src="sites.js"></script>
+  <script src="shared.js"></script>
+  <script src="themes.js"></script>
+  <script src="dom.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
