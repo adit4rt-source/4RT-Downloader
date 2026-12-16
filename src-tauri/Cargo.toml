@@ -1,6 +1,6 @@
 [package]
 name = "four-rt"
-version = "0.3.0"
+version = "0.3.1"
 description = "4RT — Fast multi-connection desktop download manager"
 edition = "2021"
 license = "GPL-3.0-only"
