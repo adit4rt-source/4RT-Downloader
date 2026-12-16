@@ -3,6 +3,7 @@ name = "four-rt"
 version = "0.2.0"
 description = "4RT — Fast multi-connection desktop download manager"
 edition = "2021"
+license = "GPL-3.0-only"
 
 [lib]
 name = "four_rt_lib"

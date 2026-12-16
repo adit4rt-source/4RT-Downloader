@@ -20,3 +20,6 @@ A new theme must be added in three places that a unit test keeps in step:
 
 ## Reporting bugs
 Open an issue with your Windows version, what you expected and what happened.
+
+## License
+By contributing you agree that your work is released under the GPL-3.0 (see `LICENSE`).

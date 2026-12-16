@@ -281,3 +281,7 @@ numbers and body text stay in a monospace font.
 - No FTP and no image galleries (a single image or video post works).
 - Clipboard watching reads text only, and it is not covered by the end-to-end tests (they never touch
   the clipboard you are using).
+
+## License
+
+4RT is free software under the [GNU General Public License v3.0](LICENSE): you may use, change and share it, and any version you distribute must stay open under the same licence. The bundled Pixelify Sans font keeps its own SIL OFL 1.1 licence (`ui/fonts/OFL.txt`). Contributions are accepted under GPL-3.0 (see [CONTRIBUTING.md](CONTRIBUTING.md)).
