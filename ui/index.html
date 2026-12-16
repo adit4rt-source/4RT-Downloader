@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-base="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>4RT</title>
+  <link rel="stylesheet" href="css/app.css" />
+  <link rel="stylesheet" href="css/themes.css" />
+</head>
+<body>
+  <!-- Icon sprite -->
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" stroke-width="2.2"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke-width="2.2"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="2.6"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 7V4.5h4V7M6.5 7l.9 12.5h9.2L17.5 7M10 11v5M14 11v5"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-10Z"/></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></symbol>
+      <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.08a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.08a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></symbol>
+      <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2m0 15v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2.5 12h2m15 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.35 14.35A8.5 8.5 0 0 1 9.65 3.65a8.5 8.5 0 1 0 10.7 10.7Z"/></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path d="M12 3.5a8.5 8.5 0 0 0 0 17c1.2 0 1.9-.8 1.9-1.8 0-.5-.2-.9-.5-1.3-.3-.3-.5-.8-.5-1.3 0-1 .8-1.8 1.8-1.8h2.1a3.7 3.7 0 0 0 3.7-3.7C20.5 6.9 16.7 3.5 12 3.5Z"/><circle cx="7.6" cy="11.4" r="1.1"/><circle cx="10.2" cy="7.6" r="1.1"/><circle cx="14.6" cy="7.6" r="1.1"/><circle cx="17" cy="11.2" r="1.1"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3.5v8M7.2 6.6a7.5 7.5 0 1 0 9.6 0"/></symbol>
+      <symbol id="i-rows" viewBox="0 0 24 24"><path d="M4 6h16M4 10h16M4 14h16M4 18h16"/></symbol>
+      <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="2.2"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke-width="2"/></symbol>
+      <symbol id="i-sort" viewBox="0 0 24 24"><path d="M8 5v14m0 0-3-3m3 3 3-3M16 19V5m0 0-3 3m3-3 3 3"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" stroke-width="2"/></symbol>
+      <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 4 2.8 19.5h18.4L12 4Z"/><path d="M12 10v4.5M12 17.4v.1"/></symbol>
+      <symbol id="i-all" viewBox="0 0 24 24"><path d="M5 6.5h14M5 12h14M5 17.5h14"/></symbol>
+      <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6L13 3Z"/></symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.8 5.2 3.8 8.5s-1.3 6.1-3.8 8.5c-2.5-2.4-3.8-5.2-3.8-8.5S9.5 5.9 12 3.5Z"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m10.5 9.5 4 2.5-4 2.5v-5Z"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0-5-5m5 5 5-5"/></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5m0 0-5 5m5-5 5 5"/></symbol>
+      <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.9v.1"/></symbol>
+      <symbol id="i-power" viewBox="0 0 24 24"><path d="M12 3v8M6.3 6.8a8 8 0 1 0 11.4 0"/></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M4 13.5 6.5 5h11l2.5 8.5V18a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-4.5ZM4 13.5h4.5l1 2.5h5l1-2.5H20"/></symbol>
+      <symbol id="i-zip" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M12 3.5v5.5M10.2 6.2h3.6M10.2 11h3.6M10.2 14.6h3.6"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h6"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+      <symbol id="i-app" viewBox="0 0 24 24"><path d="M12 3 4 7.2v9.6L12 21l8-4.2V7.2L12 3Z"/><path d="M4 7.2 12 11.5l8-4.3M12 11.5V21"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-5 3.5 3.5L16 13l3 3"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4.5"/></symbol>
+      <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4.5v9a2.5 2.5 0 0 1-5 0V4H5Z"/><path d="M5 8h4.5M14.5 8H19"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3 19c.4-3.2 2.8-5 6-5s5.6 1.8 6 5M16.5 5.7a3.2 3.2 0 0 1 0 5.6M18 14.3c1.7.7 2.8 2.2 3 4.7"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="9.5" rx="2.2"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="app-shell" id="app">
+    <!-- ───────────── Title bar ───────────── -->
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region>
+        <span class="brand-mark"><svg class="ic"><use href="#i-logo"/></svg></span>
+        <span class="brand-name">4RT</span>
+        <span class="preview-tag" id="preview-tag" hidden>Preview</span>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="ic search-icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="search-input" type="text" placeholder="Search downloads…" autocomplete="off" spellcheck="false" aria-label="Search downloads" />
+        <button class="search-clear" id="search-clear" type="button" aria-label="Clear search" hidden><svg class="ic"><use href="#i-x"/></svg></button>
+      </div>
+
+      <div class="titlebar-right">
+        <button class="btn btn-primary btn-sm" id="btn-add" title="New download (Ctrl+N)">
+          <svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Add URL</span>
+        </button>
+        <div class="menu-wrap">
+          <button class="icon-btn" id="btn-theme" title="Theme" aria-label="Choose a theme" aria-haspopup="menu" aria-expanded="false">
+            <svg class="ic" aria-hidden="true"><use href="#i-palette"/></svg>
+          </button>
+          <div class="menu menu-right theme-menu" id="theme-menu" role="menu" hidden></div>
+        </div>
+        <div class="win-controls" id="win-controls">
+          <button class="win-btn" id="win-min" title="Minimize" aria-label="Minimize">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+          <button class="win-btn" id="win-max" title="Maximize" aria-label="Maximize">
+            <svg class="win-max-ic" viewBox="0 0 12 12" aria-hidden="true"><rect x="2.5" y="2.5" width="7" height="7" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+            <svg class="win-restore-ic" viewBox="0 0 12 12" aria-hidden="true"><path d="M4 2.5h5.5V8M2.5 4h5.5v5.5H2.5z" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="win-btn win-close" id="win-close" title="Close" aria-label="Close">
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7m0-7-7 7" stroke="currentColor" stroke-width="1.2"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- ───────────── Sidebar ───────────── -->
+      <aside class="sidebar">
+        <nav class="side-scroll" aria-label="Filters">
+          <div class="side-label">Downloads</div>
+          <button class="nav-item active" data-view="all">
+            <svg class="ic" aria-hidden="true"><use href="#i-all"/></svg><span class="nav-text">All downloads</span><span class="nav-count" id="count-all">0</span>
+          </button>
+          <button class="nav-item" data-view="active">
+            <svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span class="nav-text">Active</span><span class="nav-count" id="count-active">0</span>
+          </button>
+          <button class="nav-item" data-view="paused">
+            <svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span class="nav-text">Paused / failed</span><span class="nav-count" id="count-paused">0</span>
+          </button>
+          <button class="nav-item" data-view="completed">
+            <svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span class="nav-text">Completed</span><span class="nav-count" id="count-completed">0</span>
+          </button>
+
+          <div class="side-label">Categories</div>
+          <button class="nav-item cat" data-view="cat:compressed" style="--cat: var(--c-compressed)">
+            <svg class="ic" aria-hidden="true"><use href="#i-zip"/></svg><span class="nav-text">Compressed</span><span class="nav-count" id="count-cat-compressed">0</span>
+          </button>
+          <button class="nav-item cat" data-view="cat:documents" style="--cat: var(--c-documents)">
+            <svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span class="nav-text">Documents</span><span class="nav-count" id="count-cat-documents">0</span>
+          </button>
+          <button class="nav-item cat" data-view="cat:music" style="--cat: var(--c-music)">
+            <svg class="ic" aria-hidden="true"><use href="#i-music"/></svg><span class="nav-text">Music</span><span class="nav-count" id="count-cat-music">0</span>
+          </button>
+          <button class="nav-item cat" data-view="cat:programs" style="--cat: var(--c-programs)">
+            <svg class="ic" aria-hidden="true"><use href="#i-app"/></svg><span class="nav-text">Programs</span><span class="nav-count" id="count-cat-programs">0</span>
+          </button>
+          <button class="nav-item cat" data-view="cat:video" style="--cat: var(--c-video)">
+            <svg class="ic" aria-hidden="true"><use href="#i-film"/></svg><span class="nav-text">Video</span><span class="nav-count" id="count-cat-video">0</span>
+          </button>
+          <button class="nav-item cat" data-view="cat:images" style="--cat: var(--c-images)">
+            <svg class="ic" aria-hidden="true"><use href="#i-image"/></svg><span class="nav-text">Images</span><span class="nav-count" id="count-cat-images">0</span>
+          </button>
+          <button class="nav-item cat" data-view="cat:other" style="--cat: var(--c-other)">
+            <svg class="ic" aria-hidden="true"><use href="#i-file"/></svg><span class="nav-text">Other</span><span class="nav-count" id="count-cat-other">0</span>
+          </button>
+
+          <div class="side-label">Source</div>
+          <button class="nav-item" data-view="src:direct">
+            <svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg><span class="nav-text">Direct files</span><span class="nav-count" id="count-direct">0</span>
+          </button>
+          <button class="nav-item" data-view="src:media">
+            <svg class="ic" aria-hidden="true"><use href="#i-film"/></svg><span class="nav-text">Media &amp; social</span><span class="nav-count" id="count-media">0</span>
+          </button>
+          <button class="nav-item" data-view="src:torrent">
+            <svg class="ic" aria-hidden="true"><use href="#i-magnet"/></svg><span class="nav-text">Torrents</span><span class="nav-count" id="count-torrent">0</span>
+          </button>
+        </nav>
+
+        <div class="side-foot">
+          <div class="net-card" title="Network traffic of this PC">
+            <div class="net-row">
+              <span class="net-label down"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg>Download</span>
+              <span class="net-value tabular" id="net-down">0 B/s</span>
+            </div>
+            <div class="net-row">
+              <span class="net-label up"><svg class="ic" aria-hidden="true"><use href="#i-up"/></svg>Upload</span>
+              <span class="net-value tabular" id="net-up">0 B/s</span>
+            </div>
+            <canvas id="global-sparkline" width="184" height="34"></canvas>
+          </div>
+          <button class="side-link" id="btn-folder"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>Downloads folder</span></button>
+          <button class="side-link" id="btn-settings"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg><span>Settings</span></button>
+        </div>
+      </aside>
+
+      <!-- ───────────── Main ───────────── -->
+      <main class="content">
+        <form class="quick-bar" id="quick-form" autocomplete="off">
+          <svg class="ic quick-ic" aria-hidden="true"><use href="#i-link"/></svg>
+          <input id="quick-url" type="text" placeholder="Paste any link and press Enter — files, YouTube, TikTok, SoundCloud, magnet links, .torrent…" autocomplete="off" spellcheck="false" aria-label="Quick download link" />
+          <span class="source-pill" id="quick-source" hidden>HTTP</span>
+          <button type="submit" class="btn btn-primary btn-sm" id="quick-go">Download</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="quick-options">Options…</button>
+        </form>
+
+        <div class="toolbar">
+          <div class="tb-title">
+            <h1 id="view-title">All downloads</h1>
+            <span class="tb-count tabular" id="summary-stats">0</span>
+          </div>
+          <span class="tb-spacer"></span>
+          <div class="tb-group tb-sel" role="toolbar" aria-label="Selected downloads">
+            <button class="tb-btn" id="tb-resume" disabled title="Resume selected (Space)"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>Resume</span></button>
+            <button class="tb-btn" id="tb-pause" disabled title="Pause selected (Space)"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause</span></button>
+            <button class="tb-btn tb-danger" id="tb-remove" disabled title="Remove selected (Del)"><svg class="ic" aria-hidden="true"><use href="#i-trash"/></svg><span>Remove</span></button>
+          </div>
+          <span class="tb-sep"></span>
+          <div class="tb-group tb-all" role="toolbar" aria-label="All downloads">
+            <button class="tb-btn" id="btn-resume-all" title="Resume everything that is paused or failed"><svg class="ic" aria-hidden="true"><use href="#i-play"/></svg><span>Resume all</span></button>
+            <button class="tb-btn" id="btn-pause-all" title="Pause everything"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span>Pause all</span></button>
+            <button class="tb-btn" id="btn-clear-done" title="Remove finished downloads from the list (files stay on disk)"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg><span>Clear completed</span></button>
+          </div>
+          <span class="tb-sep"></span>
+          <div class="tb-group" role="toolbar" aria-label="Automation">
+            <button class="tb-btn" id="btn-scheduler" title="Start and stop the queue at set times"><svg class="ic" aria-hidden="true"><use href="#i-clock"/></svg><span>Scheduler</span></button>
+            <div class="menu-wrap">
+              <button class="tb-btn" id="btn-after" aria-haspopup="menu" aria-expanded="false" title="What 4RT does when every download has finished"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg><span id="after-label">When done</span></button>
+              <div class="menu menu-right" id="after-menu" role="menu" hidden></div>
+            </div>
+          </div>
+          <span class="tb-sep"></span>
+          <button class="tb-btn" id="btn-density" title="Switch between the compact table and the detailed list"><svg class="ic" aria-hidden="true"><use href="#i-rows"/></svg><span id="density-label">Detailed</span></button>
+          <div class="menu-wrap">
+            <button class="tb-btn" id="btn-sort" aria-haspopup="menu" aria-expanded="false" title="Sort the list">
+              <svg class="ic" aria-hidden="true"><use href="#i-sort"/></svg><span id="sort-label">Newest first</span><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </button>
+            <div class="menu menu-right" id="sort-menu" role="menu" hidden></div>
+          </div>
+        </div>
+
+        <div class="main-split">
+          <div class="list-pane" id="list-pane">
+            <div class="list-head" id="list-head" aria-hidden="true">
+              <span></span>
+              <button type="button" tabindex="-1" data-sort="name-asc">File name</button>
+              <button type="button" tabindex="-1" data-sort="size-desc" class="num">Size</button>
+              <button type="button" tabindex="-1" data-sort="progress-desc">Status</button>
+              <span class="num">Time left</span>
+              <button type="button" tabindex="-1" data-sort="speed-desc" class="num">Transfer rate</button>
+              <button type="button" tabindex="-1" data-sort="added-desc" class="col-last">Last try</button>
+              <span class="col-desc">Description</span>
+              <span></span>
+            </div>
+            <div class="download-list" id="download-list" role="listbox" aria-multiselectable="true" aria-label="Downloads" tabindex="0"></div>
+
+            <div class="empty-state" id="empty-state" hidden>
+              <div class="empty-art"><svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg></div>
+              <p class="empty-title" id="empty-title">Nothing here yet</p>
+              <p class="empty-sub" id="empty-sub">Paste a link or a magnet above, press <kbd>Ctrl</kbd>+<kbd>V</kbd>, or drop links, a .torrent file or a .txt list onto this window.</p>
+              <button class="btn btn-primary btn-sm" id="empty-add"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg><span>Add URL</span></button>
+            </div>
+          </div>
+
+          <!-- Details panel -->
+          <aside class="inspector" id="inspector" hidden aria-label="Download details">
+            <div class="inspector-head">
+              <div class="inspector-title-wrap">
+                <span class="inspector-kicker" id="ins-source">HTTP</span>
+                <h2 class="inspector-title" id="ins-filename">-</h2>
+              </div>
+              <button class="icon-btn" id="ins-close" title="Close details (Esc)" aria-label="Close details"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+            </div>
+
+            <div class="inspector-body">
+              <div class="ins-progress">
+                <div class="ins-pct tabular" id="ins-pct">0%</div>
+                <div class="progress-track tall"><div class="progress-fill" id="ins-fill"></div><canvas class="progress-segs" id="ins-segs"></canvas></div>
+                <div class="ins-sub tabular" id="ins-size">-</div>
+              </div>
+
+              <div class="details-meta">
+                <div class="meta-row"><span>Status</span><strong id="ins-status">-</strong></div>
+                <div class="meta-row"><span>Speed</span><strong id="ins-speed" class="tabular">-</strong></div>
+                <div class="meta-row"><span>Time left</span><strong id="ins-eta" class="tabular">-</strong></div>
+                <div class="meta-row"><span>Mode</span><strong id="ins-mode">-</strong></div>
+                <div class="meta-row"><span>Category</span><strong id="ins-cat">-</strong></div>
+                <div class="meta-row"><span>Added</span><strong id="ins-added" class="tabular">-</strong></div>
+                <div class="meta-row" id="ins-done-row"><span>Finished</span><strong id="ins-done" class="tabular">-</strong></div>
+                <div class="meta-row" id="ins-avg-row"><span>Average speed</span><strong id="ins-avg" class="tabular">-</strong></div>
+                <div class="meta-row" id="ins-peers-row"><span>Peers</span><strong id="ins-peers" class="tabular">-</strong></div>
+                <div class="meta-row" id="ins-uploaded-row"><span>Uploaded</span><strong id="ins-uploaded" class="tabular">-</strong></div>
+                <div class="meta-row" id="ins-hash-row"><span>Info hash</span><strong id="ins-hash" class="tabular selectable">-</strong></div>
+                <div class="meta-block" id="ins-err-row"><span>Error</span><p class="selectable err-text" id="ins-err">-</p></div>
+                <div class="meta-block"><span>URL</span><code class="selectable" id="ins-url">-</code></div>
+                <div class="meta-block" id="ins-final-row"><span>Final URL</span><code class="selectable" id="ins-final">-</code></div>
+                <div class="meta-block"><span>Saved as</span><code class="selectable" id="ins-path">-</code></div>
+              </div>
+
+              <div class="details-section" id="ins-files-section" hidden>
+                <div class="section-head"><span>Files</span><span class="tabular" id="ins-files-count">0</span></div>
+                <div class="ins-files" id="ins-files"></div>
+              </div>
+
+              <div class="details-section" id="ins-chart-section">
+                <div class="section-head"><span>Speed history</span><span class="tabular" id="ins-peak">0 B/s</span></div>
+                <canvas id="ins-chart" width="296" height="84"></canvas>
+              </div>
+
+              <div class="details-section" id="ins-blocks-section">
+                <div class="section-head"><span>Connections</span><span class="tabular" id="ins-blocks-count">0 blocks</span></div>
+                <div class="block-grid" id="ins-blocks"></div>
+              </div>
+
+              <div class="inspector-actions" id="ins-actions">
+                <button class="btn btn-ghost btn-sm" id="ins-open"><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg><span>Open file</span></button>
+                <button class="btn btn-ghost btn-sm" id="ins-reveal"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>Show in folder</span></button>
+                <button class="btn btn-ghost btn-sm" id="ins-copy-url"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>Copy URL</span></button>
+                <button class="btn btn-ghost btn-sm" id="ins-redownload"><svg class="ic" aria-hidden="true"><use href="#i-retry"/></svg><span>Download again</span></button>
+              </div>
+            </div>
+          </aside>
+
+          <div class="multi-card" id="multi-card" hidden>
+            <strong id="multi-count">0 selected</strong>
+            <span id="multi-detail" class="tabular"></span>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- ───────────── Status bar ───────────── -->
+    <footer class="statusbar">
+      <span class="st-item" id="st-summary">0 downloads</span>
+      <span class="st-dot"></span>
+      <span class="st-item tabular" id="st-speed"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span id="st-speed-val">0 B/s</span></span>
+      <span class="menu-wrap">
+        <button class="st-btn" id="btn-limit" aria-haspopup="menu" aria-expanded="false" title="Limit the total download speed">
+          <svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg><span id="limit-label">Speed limit: off</span>
+        </button>
+        <div class="menu menu-up" id="limit-menu" role="menu" hidden></div>
+      </span>
+      <span class="st-spacer"></span>
+      <span class="st-item" id="bridge-status" title="The browser extension talks to 4RT through this local address">Browser bridge: starting…</span>
+      <span class="st-dot"></span>
+      <span class="st-item" id="tools-status" title="yt-dlp and ffmpeg power the Media &amp; social downloads">Media engine: checking…</span>
+      <span class="st-dot"></span>
+      <span class="st-item faint" id="app-version">4RT</span>
+    </footer>
+  </div>
+
+  <!-- ───────────── Context menu ───────────── -->
+  <div class="menu ctx-menu" id="ctx-menu" role="menu" hidden></div>
+
+  <!-- ───────────── Drop overlay ───────────── -->
+  <div class="drop-overlay" id="drop-overlay" hidden>
+    <div class="drop-card">
+      <svg class="ic" aria-hidden="true"><use href="#i-inbox"/></svg>
+      <strong>Drop to download</strong>
+      <span>Links, magnets, a .torrent file or a .txt list</span>
+    </div>
+  </div>
+
+  <!-- ───────────── Add download ───────────── -->
+  <div class="modal-backdrop" id="modal-add" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="modal-add-title">
+      <div class="modal-header">
+        <div class="modal-title-group">
+          <h2 id="modal-add-title">Add download</h2>
+          <span class="source-pill" id="add-detected-source" hidden>HTTP</span>
+        </div>
+        <button class="icon-btn" data-close="modal-add" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+
+      <form id="form-add" class="modal-body" autocomplete="off">
+        <div class="segmented-tabs" role="tablist">
+          <button type="button" class="seg-tab active" role="tab" data-add-tab="direct"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg>Direct file</button>
+          <button type="button" class="seg-tab" role="tab" data-add-tab="media"><svg class="ic" aria-hidden="true"><use href="#i-film"/></svg>Media / social</button>
+          <button type="button" class="seg-tab" role="tab" data-add-tab="torrent"><svg class="ic" aria-hidden="true"><use href="#i-magnet"/></svg>Torrent</button>
+          <button type="button" class="seg-tab" role="tab" data-add-tab="batch"><svg class="ic" aria-hidden="true"><use href="#i-all"/></svg>Batch</button>
+        </div>
+
+        <div id="add-single-url-wrap">
+          <label class="field">
+            <div class="label-row">
+              <span id="add-link-label">Link</span>
+              <button type="button" class="link-btn" id="btn-probe">Check link</button>
+            </div>
+            <input id="add-url-single" type="text" placeholder="https://…" autocomplete="off" spellcheck="false" />
+          </label>
+        </div>
+
+        <div id="add-batch-url-wrap" hidden>
+          <label class="field">
+            <div class="label-row">
+              <span>Links — one per line</span>
+              <button type="button" class="link-btn" id="btn-load-txt">Import .txt</button>
+            </div>
+            <textarea id="add-url-batch" rows="6" spellcheck="false" placeholder="https://example.com/archive.zip&#10;https://example.com/photos/img[001-050].jpg&#10;https://www.youtube.com/watch?v=…"></textarea>
+          </label>
+          <p class="field-hint" id="batch-summary">Tip: <code>[001-050]</code> in a link expands to 50 links. Direct files, media links and magnets can be mixed.</p>
+          <input id="batch-file-input" type="file" accept=".txt,text/plain" hidden />
+        </div>
+
+        <!-- shared by every tab: a problem with the link or with adding it -->
+        <p class="field-error" id="add-error" role="alert" hidden></p>
+
+        <div class="probe-card" id="probe-card" hidden>
+          <img class="probe-thumb" id="probe-thumb" alt="" hidden />
+          <div class="probe-badge" id="probe-badge" hidden><span>FILE</span></div>
+          <div class="probe-info">
+            <div class="probe-title truncate" id="probe-title">-</div>
+            <div class="probe-sub" id="probe-sub">-</div>
+            <div class="probe-warn" id="probe-warn" hidden></div>
+          </div>
+        </div>
+
+        <!-- Direct -->
+        <div class="tab-panel" id="panel-direct">
+          <div class="field-row">
+            <label class="field">
+              <span>File name <em>(optional)</em></span>
+              <input id="add-filename" type="text" placeholder="Detected automatically" />
+            </label>
+            <label class="field field-sm">
+              <span>Connections</span>
+              <select id="add-connections">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="4">4</option>
+                <option value="8" selected>8</option>
+                <option value="12">12</option>
+                <option value="16">16</option>
+                <option value="24">24</option>
+                <option value="32">32</option>
+              </select>
+            </label>
+          </div>
+
+          <details class="advanced-box">
+            <summary>Login &amp; request headers <em>(optional)</em></summary>
+            <div class="advanced-grid">
+              <label class="field"><span>Referer</span><input id="add-referer" type="text" placeholder="https://site.com/page" /></label>
+              <label class="field"><span>Cookie</span><input id="add-cookie" type="text" placeholder="session=…" /></label>
+              <label class="field"><span>Authorization</span><input id="add-auth" type="text" placeholder="Bearer …" /></label>
+              <label class="field"><span>User name</span><input id="add-user" type="text" placeholder="for sites with a login prompt" /></label>
+              <label class="field"><span>Password</span><input id="add-pass" type="password" placeholder="" autocomplete="new-password" /></label>
+            </div>
+          </details>
+        </div>
+
+        <!-- Media -->
+        <div class="tab-panel" id="panel-media" hidden>
+          <div class="sources-strip">
+            <span>Works with</span>
+            <code>YouTube</code><code>TikTok</code><code>Instagram</code><code>X</code><code>Facebook</code><code>Reddit</code><code>Twitch</code><code>Bilibili</code><code>SoundCloud</code><code>Vimeo</code><code>+1000 more</code>
+          </div>
+
+          <div class="field">
+            <span>Output</span>
+            <div class="segmented-tabs segmented-sm">
+              <button type="button" class="seg-tab active" data-media-mode="auto">Video + audio</button>
+              <button type="button" class="seg-tab" data-media-mode="audio">Audio only</button>
+              <button type="button" class="seg-tab" data-media-mode="mute">Video, no sound</button>
+            </div>
+          </div>
+
+          <div class="preset-picker" id="media-presets-wrap">
+            <div class="preset-group" id="preset-video-group">
+              <div class="preset-label">Video</div>
+              <div class="preset-grid" id="preset-video-grid">
+                <button type="button" class="preset-btn" data-preset-kind="video" data-preset-q="360"><span>360p</span><small>MP4</small></button>
+                <button type="button" class="preset-btn" data-preset-kind="video" data-preset-q="720"><span>720p</span><small>MP4</small></button>
+                <button type="button" class="preset-btn active" data-preset-kind="video" data-preset-q="1080"><span>1080p</span><small>MP4</small></button>
+                <button type="button" class="preset-btn" data-preset-kind="video" data-preset-q="1440"><span>2K</span><small>1440p</small></button>
+                <button type="button" class="preset-btn" data-preset-kind="video" data-preset-q="2160"><span>4K</span><small>2160p</small></button>
+                <button type="button" class="preset-btn" data-preset-kind="video" data-preset-q="best"><span>Best</span><small>Original</small></button>
+              </div>
+            </div>
+            <div class="preset-group" id="preset-audio-group">
+              <div class="preset-label">Audio</div>
+              <div class="preset-grid preset-grid-3" id="preset-audio-grid">
+                <button type="button" class="preset-btn" data-preset-kind="audio" data-preset-q="128"><span>128 kbps</span><small>MP3</small></button>
+                <button type="button" class="preset-btn" data-preset-kind="audio" data-preset-q="192"><span>192 kbps</span><small>MP3</small></button>
+                <button type="button" class="preset-btn" data-preset-kind="audio" data-preset-q="320"><span>320 kbps</span><small>MP3</small></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field-row" id="media-video-row">
+            <label class="field">
+              <span>Video quality</span>
+              <select id="media-quality">
+                <option value="best">Best available</option>
+                <option value="2160">4K (2160p)</option>
+                <option value="1440">2K (1440p)</option>
+                <option value="1080" selected>1080p</option>
+                <option value="720">720p</option>
+                <option value="480">480p</option>
+                <option value="360">360p</option>
+              </select>
+            </label>
+            <label class="field" id="media-vfmt-wrap">
+              <span>Container</span>
+              <select id="media-vfmt">
+                <option value="mp4" selected>MP4 (most compatible)</option>
+                <option value="mkv">MKV</option>
+                <option value="webm">WebM</option>
+                <option value="auto">Original</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field-row" id="media-audio-row" hidden>
+            <label class="field">
+              <span>Audio format</span>
+              <select id="media-afmt">
+                <option value="mp3" selected>MP3</option>
+                <option value="m4a">M4A (AAC)</option>
+                <option value="opus">Opus</option>
+                <option value="flac">FLAC (lossless)</option>
+                <option value="wav">WAV</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>Bitrate</span>
+              <select id="media-abitrate">
+                <option value="128">128 kbps</option>
+                <option value="192" selected>192 kbps</option>
+                <option value="320">320 kbps</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="field-row">
+            <label class="field"><span>Clip start <em>(optional)</em></span><input id="media-start" type="text" placeholder="00:00" /></label>
+            <label class="field"><span>Clip end <em>(optional)</em></span><input id="media-end" type="text" placeholder="01:30" /></label>
+            <label class="field">
+              <span>Browser cookies</span>
+              <select id="media-cookies">
+                <option value="none">None</option>
+                <option value="chrome">Chrome</option>
+                <option value="edge">Edge</option>
+                <option value="firefox">Firefox</option>
+                <option value="brave">Brave</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="toggle-row">
+            <label class="check-field"><input id="media-subs" type="checkbox" /><span>Embed subtitles</span></label>
+            <label class="check-field"><input id="media-playlist" type="checkbox" /><span>Whole playlist</span></label>
+          </div>
+        </div>
+
+        <!-- Torrent -->
+        <div class="tab-panel" id="panel-torrent" hidden>
+          <div class="torrent-source-row">
+            <button type="button" class="btn btn-ghost btn-sm" id="btn-pick-torrent"><svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg><span>Choose .torrent file…</span></button>
+            <span class="field-hint truncate" id="torrent-picked-name"></span>
+          </div>
+          <div class="torrent-card" id="torrent-card" hidden>
+            <div class="torrent-head">
+              <div class="torrent-name truncate" id="torrent-name">-</div>
+              <div class="torrent-meta tabular" id="torrent-meta">-</div>
+            </div>
+            <div class="torrent-status" id="torrent-status" hidden></div>
+            <div class="torrent-files-head" id="torrent-files-head" hidden>
+              <label class="check-field"><input type="checkbox" id="torrent-all" checked /><span>All files</span></label>
+              <span class="tabular faint" id="torrent-selected">0 of 0 files</span>
+            </div>
+            <div class="torrent-files" id="torrent-files" hidden></div>
+          </div>
+          <p class="field-hint" id="torrent-hint">Paste a magnet link or the address of a .torrent file above — or choose or drop a .torrent file. You can pick which files to download. 4RT stops when the download is complete and does not keep seeding.</p>
+        </div>
+
+        <div class="field">
+          <span>Save to</span>
+          <div class="input-group">
+            <input id="add-dir" type="text" readonly placeholder="Default folder" />
+            <button type="button" class="btn btn-ghost btn-sm" id="add-pick-dir">Browse…</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="add-reset-dir" hidden title="Use the default folder again">Default</button>
+          </div>
+          <p class="field-hint" id="add-dir-hint"></p>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" data-close="modal-add">Cancel</button>
+          <span class="tb-spacer"></span>
+          <button type="button" class="btn btn-ghost" id="add-later-btn" title="Add to the list without starting it">Download later</button>
+          <button type="submit" class="btn btn-primary" id="add-submit-btn">Start download</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ───────────── Settings ───────────── -->
+  <div class="modal-backdrop" id="modal-settings" hidden>
+    <div class="modal modal-lg" role="dialog" aria-modal="true" aria-labelledby="modal-settings-title">
+      <div class="modal-header">
+        <h2 id="modal-settings-title">Settings</h2>
+        <button class="icon-btn" data-close="modal-settings" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <form id="form-settings" class="settings-layout" autocomplete="off">
+        <nav class="settings-tabs" aria-label="Settings sections">
+          <button type="button" class="stab active" data-stab="general">General</button>
+          <button type="button" class="stab" data-stab="appearance">Appearance</button>
+          <button type="button" class="stab" data-stab="network">Network</button>
+          <button type="button" class="stab" data-stab="schedule">Scheduler</button>
+          <button type="button" class="stab" data-stab="media">Media</button>
+          <button type="button" class="stab" data-stab="browser">Browser</button>
+          <button type="button" class="stab" data-stab="about">Shortcuts &amp; about</button>
+        </nav>
+
+        <div class="settings-body">
+          <section class="spanel" data-spanel="general">
+            <div class="field">
+              <span>Default download folder</span>
+              <div class="input-group">
+                <input id="set-dir" type="text" readonly />
+                <button type="button" class="btn btn-ghost btn-sm" id="set-pick-dir">Browse…</button>
+              </div>
+            </div>
+            <label class="switch-row">
+              <input id="set-categorize" type="checkbox" />
+              <span class="switch-text"><strong>Sort files into category folders</strong><small>Video, Music, Documents, Programs, Compressed and Images get their own sub-folder.</small></span>
+            </label>
+            <label class="switch-row">
+              <input id="set-start-dialog" type="checkbox" />
+              <span class="switch-text"><strong>Ask before a browser download starts</strong><small>Shows a small "New download" window with the file name, folder, category and size first.</small></span>
+            </label>
+            <label class="switch-row">
+              <input id="set-progress-window" type="checkbox" />
+              <span class="switch-text"><strong>Show a progress window for each download I start</strong><small>With speed, time left and every connection. Batches and the queue stay in the list.</small></span>
+            </label>
+            <label class="switch-row">
+              <input id="set-complete-dialog" type="checkbox" />
+              <span class="switch-text"><strong>Show "Download complete" when it finishes</strong><small>With Open and Open folder buttons.</small></span>
+            </label>
+            <label class="switch-row">
+              <input id="set-clipboard" type="checkbox" />
+              <span class="switch-text"><strong>Watch the clipboard for links</strong><small>Copy a link to a file, video, magnet or torrent and 4RT offers to download it.</small></span>
+            </label>
+            <label class="switch-row">
+              <input id="set-tray" type="checkbox" />
+              <span class="switch-text"><strong>Keep running in the tray when the window is closed</strong><small>Needed for the browser extension and for downloads to continue in the background.</small></span>
+            </label>
+            <label class="switch-row">
+              <input id="set-startup" type="checkbox" />
+              <span class="switch-text"><strong>Start 4RT when Windows starts</strong><small>It starts minimized in the tray.</small></span>
+            </label>
+            <label class="switch-row">
+              <input id="set-notify" type="checkbox" />
+              <span class="switch-text"><strong>Notify me when a download finishes or fails</strong><small>Shown only while the window is hidden or in the background.</small></span>
+            </label>
+          </section>
+
+          <section class="spanel" data-spanel="appearance" hidden>
+            <div class="field">
+              <span>Theme</span>
+              <div class="theme-grid" id="set-theme" role="radiogroup" aria-label="Theme"></div>
+            </div>
+            <p class="field-hint">A theme changes colours, fonts and shapes of the main window and of the download windows. Click a card to try it; <strong>Save</strong> keeps it. The palette button in the title bar switches themes quickly too.</p>
+          </section>
+
+          <section class="spanel" data-spanel="schedule" hidden>
+            <label class="switch-row">
+              <input id="set-sched" type="checkbox" />
+              <span class="switch-text"><strong>Run the queue on a schedule</strong><small>At the start time every paused or failed download resumes; at the stop time everything pauses. Useful for night-time downloading.</small></span>
+            </label>
+            <div class="field-row">
+              <label class="field"><span>Start at</span><input id="set-sched-start" type="time" required /></label>
+              <label class="field"><span>Stop at</span><input id="set-sched-stop" type="time" required /></label>
+            </div>
+            <div class="field">
+              <span>On these days</span>
+              <div class="day-picks" id="set-sched-days">
+                <label><input type="checkbox" value="0" />Mon</label><label><input type="checkbox" value="1" />Tue</label><label><input type="checkbox" value="2" />Wed</label><label><input type="checkbox" value="3" />Thu</label><label><input type="checkbox" value="4" />Fri</label><label><input type="checkbox" value="5" />Sat</label><label><input type="checkbox" value="6" />Sun</label>
+              </div>
+            </div>
+            <p class="hint">4RT has to be running (it can stay in the tray). To turn the computer off or put it to sleep once everything is downloaded, use <strong>When done</strong> in the toolbar.</p>
+          </section>
+
+          <section class="spanel" data-spanel="network" hidden>
+            <div class="field-row">
+              <label class="field"><span>Connections per download</span><input id="set-conns" type="number" min="1" max="32" /></label>
+              <label class="field"><span>Downloads at the same time</span><input id="set-concurrent" type="number" min="1" max="10" /></label>
+            </div>
+            <div class="field-row">
+              <label class="field"><span>Speed limit (KB/s, 0 = unlimited)</span><input id="set-limit" type="number" min="0" max="10000000" step="1" inputmode="numeric" /></label>
+              <label class="field"><span>Automatic retries</span><input id="set-retries" type="number" min="0" max="20" /></label>
+            </div>
+            <label class="field">
+              <span>Proxy <em>(leave empty to use the system settings)</em></span>
+              <input id="set-proxy" type="text" placeholder="http://127.0.0.1:8080   or   socks5://127.0.0.1:1080" spellcheck="false" />
+            </label>
+            <p class="field-hint">The speed limit is shared by all downloads (torrents get the same limit separately). Failed downloads are retried automatically after 5 s, 10 s, 20 s … and keep their progress.</p>
+            <p class="field-hint">Torrents connect directly to other people, so Windows may ask for network access the first time you start one. A proxy is used for the peer connections of torrents only when it is a <code>socks5://</code> proxy.</p>
+            <p class="field-error" id="set-error" hidden></p>
+          </section>
+
+          <section class="spanel" data-spanel="media" hidden>
+            <label class="field">
+              <span>Default video quality</span>
+              <select id="set-quality">
+                <option value="best">Best available</option>
+                <option value="2160">Up to 4K</option>
+                <option value="1440">Up to 2K</option>
+                <option value="1080">Up to 1080p</option>
+                <option value="720">Up to 720p</option>
+                <option value="480">Up to 480p</option>
+              </select>
+            </label>
+            <div class="tool-list" id="tool-list">
+              <div class="tool-row"><span>yt-dlp</span><strong id="tool-ytdlp">checking…</strong></div>
+              <div class="tool-row"><span>ffmpeg</span><strong id="tool-ffmpeg">checking…</strong></div>
+            </div>
+            <p class="field-hint">Media &amp; social downloads need <code>yt-dlp</code> and <code>ffmpeg</code> on your PATH (<code>winget install yt-dlp ffmpeg</code>).</p>
+          </section>
+
+          <section class="spanel" data-spanel="browser" hidden>
+            <div class="tool-list">
+              <div class="tool-row"><span>Bridge status</span><strong id="set-bridge-state">-</strong></div>
+            </div>
+            <label class="field">
+              <span>Bridge port <em>(1024–65535, restart 4RT to apply)</em></span>
+              <input id="set-port" type="number" min="1024" max="65535" />
+            </label>
+            <ol class="howto">
+              <li>Open <code>chrome://extensions</code> (or <code>edge://extensions</code>) and switch on <strong>Developer mode</strong>.</li>
+              <li>Choose <strong>Load unpacked</strong> and select the <code>extension</code> folder of 4RT.</li>
+              <li>Downloads started in the browser are then handed to 4RT, and magnet links open straight in 4RT. Right-click any link, image or page for more options.</li>
+            </ol>
+            <p class="field-hint">Only browser extensions can talk to the bridge: web pages are rejected, and the browser can never choose where files are saved.</p>
+          </section>
+
+          <section class="spanel" data-spanel="about" hidden>
+            <div class="about-head">
+              <span class="brand-mark big"><svg class="ic"><use href="#i-logo"/></svg></span>
+              <div><strong>4RT Download Manager</strong><div class="faint" id="about-version">version</div></div>
+              <span class="tb-spacer"></span>
+              <button type="button" class="btn btn-ghost btn-sm danger-text" id="btn-quit"><svg class="ic" aria-hidden="true"><use href="#i-power"/></svg><span>Quit 4RT</span></button>
+            </div>
+            <div class="shortcut-grid">
+              <div><kbd>Ctrl</kbd><kbd>N</kbd><span>Add download</span></div>
+              <div><kbd>Ctrl</kbd><kbd>V</kbd><span>Add a copied link</span></div>
+              <div><kbd>Ctrl</kbd><kbd>F</kbd><span>Search</span></div>
+              <div><kbd>Ctrl</kbd><kbd>A</kbd><span>Select all</span></div>
+              <div><kbd>Space</kbd><span>Pause / resume selection</span></div>
+              <div><kbd>Enter</kbd><span>Open file / resume</span></div>
+              <div><kbd>Del</kbd><span>Remove selection</span></div>
+              <div><kbd>Shift</kbd><kbd>Del</kbd><span>Remove and delete files</span></div>
+              <div><kbd>↑</kbd><kbd>↓</kbd><span>Move selection</span></div>
+              <div><kbd>Ctrl</kbd><kbd>,</kbd><span>Settings</span></div>
+              <div><kbd>Esc</kbd><span>Close / clear selection</span></div>
+              <div><kbd>Right-click</kbd><span>More actions</span></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="modal-footer settings-footer">
+          <button type="button" class="btn btn-ghost" data-close="modal-settings">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ───────────── Confirm ───────────── -->
+  <div class="modal-backdrop" id="modal-checksum" hidden>
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="ck-title">
+      <div class="modal-header">
+        <h2 id="ck-title">Verify checksum</h2>
+        <button class="icon-btn" data-close="modal-checksum" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <form class="modal-body" id="ck-form" autocomplete="off">
+        <p class="ck-file truncate" id="ck-file"></p>
+        <label class="field">
+          <span>Hash published by the website <em>(MD5, SHA-1 or SHA-256)</em></span>
+          <input id="ck-expected" type="text" spellcheck="false" placeholder="Paste it here, or leave empty to just compute SHA-256" />
+        </label>
+        <div class="ck-result" id="ck-result" role="status" hidden>
+          <strong id="ck-verdict"></strong>
+          <code id="ck-hash"></code>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="ck-copy" hidden>Copy hash</button>
+          <button type="button" class="btn btn-ghost" data-close="modal-checksum">Close</button>
+          <button type="submit" class="btn btn-primary" id="ck-run">Verify</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="after-banner" id="after-banner" role="alert" hidden>
+    <svg class="ic" aria-hidden="true"><use href="#i-power"/></svg>
+    <span id="after-text"></span>
+    <button type="button" class="btn btn-sm btn-primary" id="after-cancel">Cancel</button>
+  </div>
+
+  <div class="modal-backdrop" id="modal-confirm" hidden>
+    <div class="modal modal-sm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title" aria-describedby="confirm-body">
+      <div class="modal-header">
+        <h2 id="confirm-title">Are you sure?</h2>
+        <button class="icon-btn" data-close="modal-confirm" aria-label="Close"><svg class="ic" aria-hidden="true"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-body" class="confirm-body"></p>
+        <label class="check-field" id="confirm-check-wrap" hidden><input id="confirm-check" type="checkbox" /><span id="confirm-check-label"></span></label>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="confirm-cancel">Cancel</button>
+          <button type="button" class="btn btn-primary" id="confirm-ok">OK</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <script src="js/util.js"></script>
+  <script src="js/mock.js"></script>
+  <script src="js/core.js"></script>
+  <script src="js/list.js"></script>
+  <script src="js/inspector.js"></script>
+  <script src="js/add.js"></script>
+  <script src="js/settings.js"></script>
+  <script src="js/extras.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

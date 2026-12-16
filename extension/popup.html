@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>4RT</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f6f8;
+      --surface: #ffffff;
+      --surface-hover: #eef0f4;
+      --border: #e1e4ea;
+      --text: #111318;
+      --muted: #585f6e;
+      --accent: #2563eb;
+      --ok: #16a34a;
+      --warn: #b45309;
+      --err: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #111215;
+        --surface: #181a20;
+        --surface-hover: #20232b;
+        --border: #262932;
+        --text: #eceef2;
+        --muted: #9097a6;
+        --accent: #3b82f6;
+        --ok: #22c55e;
+        --warn: #f59e0b;
+        --err: #f87171;
+      }
+    }
+    [hidden] { display: none !important; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      width: 340px;
+      padding: 12px;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      font-size: 12.5px;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .title { font-weight: 600; font-size: 13px; }
+    .title small { font-weight: 400; color: var(--muted); font-size: 11px; margin-left: 4px; }
+    .status { font-size: 11.5px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+    .status::before { content: ""; width: 7px; height: 7px; border-radius: 99px; background: var(--muted); }
+    .status.online { color: var(--ok); }
+    .status.online::before { background: var(--ok); }
+    .status.offline { color: var(--err); }
+    .status.plain::before { display: none; }
+    .status.offline::before { background: var(--err); }
+    .kicker { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .page-title { font-size: 12px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .q-btn {
+      padding: 6px 4px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg);
+      color: var(--text);
+      font: 500 11.5px "Segoe UI", system-ui, sans-serif;
+      cursor: pointer;
+      text-align: center;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .q-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface-hover); }
+    .q-btn:disabled { opacity: 0.45; cursor: default; }
+    .primary-btn {
+      width: 100%;
+      height: 31px;
+      border: none;
+      border-radius: 5px;
+      background: var(--accent);
+      color: #fff;
+      font: 500 12px "Segoe UI", system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .primary-btn:hover { filter: brightness(1.08); }
+    .ghost-btn {
+      width: 100%;
+      height: 29px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: transparent;
+      color: var(--text);
+      font: 12px "Segoe UI", system-ui, sans-serif;
+      cursor: pointer;
+    }
+    .ghost-btn:hover:not(:disabled) { background: var(--surface-hover); }
+    .ghost-btn:disabled { opacity: 0.5; cursor: default; }
+    .sniff-list { display: flex; flex-direction: column; gap: 5px; max-height: 170px; overflow-y: auto; }
+    .sniff-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--bg);
+    }
+    .sniff-meta { min-width: 0; flex: 1; }
+    .sniff-name { font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .sniff-sub { font-size: 10.5px; color: var(--muted); font-family: Consolas, monospace; }
+    .dl-mini {
+      padding: 4px 8px;
+      border: none;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #fff;
+      font: 11px "Segoe UI", system-ui, sans-serif;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .dl-mini:disabled { opacity: 0.6; cursor: default; }
+    label.switch-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; cursor: pointer; }
+    label.switch-row span small { display: block; color: var(--muted); font-size: 10.5px; margin-top: 1px; }
+    .msg { font-size: 11.5px; color: var(--accent); text-align: right; }
+    .msg.bad { color: var(--err); }
+    .notice { font-size: 11.5px; line-height: 1.45; color: var(--warn); }
+    .actions { display: flex; flex-direction: column; gap: 6px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="row">
+      <span class="title">4RT<small id="version"></small></span>
+      <span class="status" id="status">Checking…</span>
+    </div>
+    <div class="notice" id="notice" hidden></div>
+    <label class="switch-row">
+      <span>Take over browser downloads<small>Files you download are handled by 4RT instead</small></span>
+      <input type="checkbox" id="intercept" />
+    </label>
+    <label class="switch-row">
+      <span>Open magnet links in 4RT<small>A click on a magnet link opens the Add window</small></span>
+      <input type="checkbox" id="magnets" />
+    </label>
+  </div>
+
+  <!-- A page from a site 4RT can fetch media from (YouTube, SoundCloud, TikTok, …) -->
+  <div class="card" id="page-section" hidden>
+    <div class="row">
+      <span class="kicker" id="site-badge">Media</span>
+      <span class="msg" id="feedback"></span>
+    </div>
+    <div class="page-title" id="page-title">-</div>
+    <div id="presets"></div>
+  </div>
+
+  <!-- Files and streams seen loading on this page -->
+  <div class="card" id="sniff-section" hidden>
+    <div class="row">
+      <span class="kicker">Detected on this page</span>
+      <span class="status plain" id="sniff-count">0</span>
+    </div>
+    <div class="sniff-list" id="sniff-list"></div>
+  </div>
+
+  <div class="actions">
+    <button class="ghost-btn" id="send-links">Send the file links of this page</button>
+    <button class="ghost-btn" id="send-selection">Send the links in the selected text</button>
+    <button class="ghost-btn" id="send-page">Open this page in 4RT</button>
+    <div class="msg" id="action-msg"></div>
+  </div>
+
+  <script src="sites.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

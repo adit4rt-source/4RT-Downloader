@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-base="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="dark light" />
+  <title>4RT</title>
+  <link rel="stylesheet" href="css/popup.css" />
+  <link rel="stylesheet" href="css/themes.css" />
+</head>
+<body>
+  <svg class="sprite" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-zip" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M12 3.5v5.5M10.2 6.2h3.6M10.2 11h3.6M10.2 14.6h3.6"/></symbol>
+      <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4.5M9 13h6M9 16.5h6"/></symbol>
+      <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 17.5V5.5l10-2v12"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="16.5" cy="15.5" r="2.5"/></symbol>
+      <symbol id="i-app" viewBox="0 0 24 24"><path d="M12 3 4 7.2v9.6L12 21l8-4.2V7.2L12 3Z"/><path d="M4 7.2 12 11.5l8-4.3M12 11.5V21"/></symbol>
+      <symbol id="i-film" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="m10.5 9.5 4 2.5-4 2.5v-5Z"/></symbol>
+      <symbol id="i-image" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.5"/><path d="m5 17 5-5 3.5 3.5L16 13l3 3"/></symbol>
+      <symbol id="i-file" viewBox="0 0 24 24"><path d="M7 3.5h7l4.5 4.5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1v-15.5a1 1 0 0 1 1-1Z"/><path d="M14 3.5V8h4.5"/></symbol>
+      <symbol id="i-magnet" viewBox="0 0 24 24"><path d="M5 4v9a7 7 0 0 0 14 0V4h-4.5v9a2.5 2.5 0 0 1-5 0V4H5Z"/><path d="M5 8h4.5M14.5 8H19"/></symbol>
+      <symbol id="i-logo" viewBox="0 0 24 24"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" stroke-width="2.2"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke-width="2"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></symbol>
+      <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H9l2 2.2h7.5A2.5 2.5 0 0 1 21 9.7v7.8a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5v-10Z"/></symbol>
+      <symbol id="i-note" viewBox="0 0 24 24"><path d="M5 19.5 6 15 16.5 4.5a2.1 2.1 0 0 1 3 3L9 18l-4 1.5Z"/><path d="m14.5 6.5 3 3"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14m0 0-5-5m5 5 5-5"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5-11-6.5Z" fill="currentColor"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.5 5.5v13M15.5 5.5v13" stroke-width="2.6"/></symbol>
+      <symbol id="i-retry" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4.5v4.6h-4.6"/></symbol>
+      <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v4.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 4 18.5v-11A1.5 1.5 0 0 1 5.5 6H10"/></symbol>
+      <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" stroke-width="2"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5" stroke-width="2.4"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- The three windows share one frame: the 4RT title bar on top, then one of three cards. -->
+  <div class="pop-shell">
+    <header class="titlebar pop-head" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region>
+        <span class="brand-mark" data-tauri-drag-region><svg class="ic"><use href="#i-logo"/></svg></span>
+        <span class="brand-name" data-tauri-drag-region>4RT</span>
+      </div>
+      <span class="pop-title" id="pop-title" data-tauri-drag-region></span>
+      <div class="win-controls">
+        <button type="button" class="win-btn" id="pop-min" title="Minimize" aria-label="Minimize" hidden>
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6h8" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button type="button" class="win-btn win-close" id="pop-close" title="Close" aria-label="Close">
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2.5 2.5l7 7m0-7-7 7" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- New download: a browser download waits for an answer -->
+    <form id="view-start" class="view" hidden autocomplete="off">
+      <div class="hero">
+        <div class="file-badge" id="st-badge"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></div>
+        <div class="hero-main">
+          <input id="st-name" class="name-input" type="text" spellcheck="false" required aria-label="File name" />
+          <div class="meta">
+            <label class="select" title="Category">
+              <select id="st-cat" aria-label="Category">
+                <option value="other">General</option>
+                <option value="compressed">Compressed</option>
+                <option value="documents">Documents</option>
+                <option value="music">Music</option>
+                <option value="programs">Programs</option>
+                <option value="video">Video</option>
+                <option value="images">Images</option>
+              </select>
+              <svg class="ic" aria-hidden="true"><use href="#i-chevron"/></svg>
+            </label>
+            <span class="pill strong" id="st-size">Checking…</span>
+            <span class="pill" id="st-resume"></span>
+          </div>
+        </div>
+      </div>
+
+      <div class="fields">
+        <div class="field flat" title="Where the file comes from">
+          <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>
+          <input id="st-url" type="text" readonly aria-label="Link" />
+        </div>
+        <div class="field">
+          <svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>
+          <input id="st-dir" type="text" spellcheck="false" aria-label="Save to" />
+          <button type="button" class="btn square" id="st-browse" title="Choose a folder" aria-label="Choose a folder">…</button>
+        </div>
+        <div class="field">
+          <svg class="ic" aria-hidden="true"><use href="#i-note"/></svg>
+          <input id="st-desc" type="text" maxlength="500" placeholder="Add a note (optional)" aria-label="Description" />
+        </div>
+      </div>
+
+      <p class="error" id="st-error" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn" id="st-later">Download later</button>
+        <span class="grow"></span>
+        <button type="button" class="btn" id="st-cancel">Cancel</button>
+        <button type="submit" class="btn primary" id="st-start"><svg class="ic" aria-hidden="true"><use href="#i-down"/></svg><span>Start download</span></button>
+      </div>
+    </form>
+
+    <!-- Progress of one download -->
+    <section id="view-progress" class="view" hidden>
+      <div class="hero">
+        <div class="file-badge" id="pg-badge"><svg class="ic" aria-hidden="true"><use href="#i-file"/></svg></div>
+        <div class="hero-main">
+          <div class="hero-name truncate" id="pg-name"></div>
+          <div class="status-line"><span class="dot" id="pg-dot"></span><span id="pg-status" class="status"></span></div>
+        </div>
+        <div class="pct" id="pg-pct" aria-hidden="true">0%</div>
+      </div>
+      <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="pg-bar"><div class="fill" id="pg-fill"></div></div>
+      <div class="stats">
+        <div class="stat speed">
+          <svg class="spark" id="pg-spark" viewBox="0 0 100 24" preserveAspectRatio="none" aria-hidden="true"><path class="area" d=""/><path class="line" d=""/></svg>
+          <span class="k">Speed</span><span class="v" id="pg-rate">--</span>
+        </div>
+        <div class="stat"><span class="k">Time left</span><span class="v" id="pg-left">--</span></div>
+        <div class="stat"><span class="k">Downloaded</span><span class="v" id="pg-done">--</span></div>
+        <div class="stat"><span class="k">File size</span><span class="v" id="pg-size">--</span></div>
+      </div>
+      <div class="actions">
+        <button type="button" class="btn quiet" id="pg-details" aria-expanded="false"><svg class="ic chev" aria-hidden="true"><use href="#i-chevron"/></svg><span>Details</span></button>
+        <span class="grow"></span>
+        <button type="button" class="btn" id="pg-pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg><span id="pg-pause-label">Pause</span></button>
+        <button type="button" class="btn" id="pg-cancel">Cancel</button>
+      </div>
+      <div id="pg-more" hidden>
+        <div class="facts">
+          <span class="k">Link</span><span class="v truncate" id="pg-url"></span>
+          <span class="k" id="pg-resume-label">Resume capability</span><span class="v" id="pg-resume"></span>
+        </div>
+        <div class="caption" id="pg-seg-caption">Start positions and download progress by connections</div>
+        <div class="segments" id="pg-segments" aria-hidden="true"></div>
+        <div class="table-wrap">
+          <table class="conns">
+            <thead><tr><th class="n">#</th><th>Downloaded</th><th>Info</th></tr></thead>
+            <tbody id="pg-conns"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download complete -->
+    <section id="view-complete" class="view" hidden>
+      <div class="done-head">
+        <div class="done-icon" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></div>
+        <div class="hero-main">
+          <strong>Download complete</strong>
+          <div class="done-name truncate" id="dc-name"></div>
+          <div id="dc-size" class="muted"></div>
+        </div>
+        <label class="check"><input type="checkbox" id="dc-never" /><span>Don't show again</span></label>
+      </div>
+      <div class="fields">
+        <div class="field flat" title="Where the file came from">
+          <svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>
+          <input id="dc-url" type="text" readonly aria-label="Link" />
+        </div>
+        <div class="field">
+          <svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg>
+          <input id="dc-path" type="text" readonly aria-label="Saved as" />
+        </div>
+      </div>
+      <div class="actions">
+        <span class="grow"></span>
+        <button type="button" class="btn" id="dc-close">Close</button>
+        <button type="button" class="btn" id="dc-folder"><svg class="ic" aria-hidden="true"><use href="#i-folder"/></svg><span>Open folder</span></button>
+        <button type="button" class="btn primary" id="dc-open"><svg class="ic" aria-hidden="true"><use href="#i-open"/></svg><span>Open</span></button>
+      </div>
+    </section>
+  </div>
+
+  <script src="js/util.js"></script>
+  <script src="js/popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+# build output and dependencies
+src-tauri/target/
+src-tauri/gen/
+node_modules/
+
+# the untouched files of the very first version (kept locally only)
+_backup_original/
+
+# test and editor leftovers
+shots/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
