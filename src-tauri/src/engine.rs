@@ -2694,7 +2694,7 @@ impl Engine {
 
         args.extend([
             "--progress-template".to_string(),
-            "download:4rt_prog:%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s".to_string(),
+            "download:4rt_prog:%(progress.downloaded_bytes)s|%(progress.total_bytes)s|%(progress.total_bytes_estimate)s|%(progress.speed)s|%(progress.eta)s|%(progress.fragment_index)s|%(progress.fragment_count)s|%(progress.filename)s".to_string(),
             "--print".to_string(),
             "pre_process:4rt_title:%(title)s".to_string(),
             "--print".to_string(),
@@ -2751,9 +2751,7 @@ impl Engine {
             })
         });
 
-        let mut stream_offset: u64 = 0;
-        let mut prev_stream_dl: u64 = 0;
-        let mut prev_stream_tot: u64 = 0;
+        let mut media_progress = MediaProgress::default();
         let mut last_emit = Instant::now();
 
         loop {
@@ -2776,35 +2774,31 @@ impl Engine {
                                     self.emit_snapshot();
                                 }
                             } else if let Some(payload) = line.strip_prefix("4rt_prog:") {
-                                let parts: Vec<&str> = payload.split('|').collect();
+                                // The file name is last: it may contain a `|` itself.
+                                let parts: Vec<&str> = payload.splitn(8, '|').collect();
                                 if parts.len() >= 5 {
-                                    let dl = parts[0].trim().parse::<f64>().ok().map(|v| v as u64);
-                                    let tot = parts[1]
-                                        .trim()
-                                        .parse::<f64>()
-                                        .ok()
-                                        .or_else(|| parts[2].trim().parse::<f64>().ok())
-                                        .map(|v| v as u64);
+                                    let num = |s: &str| s.trim().parse::<f64>().ok().filter(|v| v.is_finite() && *v >= 0.0).map(|v| v as u64);
+                                    let frag = match (parts.get(5).and_then(|s| num(s)), parts.get(6).and_then(|s| num(s))) {
+                                        (Some(i), Some(c)) if c > 0 => Some((i, c)),
+                                        _ => None,
+                                    };
+                                    let (dl, tot) = media_progress.update(
+                                        num(parts[0]),
+                                        num(parts[1]),
+                                        num(parts[2]),
+                                        frag,
+                                        parts.get(7).map(|s| s.trim()),
+                                    );
                                     let spd = parts[3].trim().parse::<f64>().ok().map(|v| v as u64);
                                     let eta = parts[4].trim().parse::<f64>().ok().map(|v| v as u64);
-
-                                    if let Some(cur_dl) = dl {
-                                        if cur_dl + 65536 < prev_stream_dl && prev_stream_dl > 0 {
-                                            stream_offset = stream_offset.saturating_add(prev_stream_tot.max(prev_stream_dl));
-                                        }
-                                        prev_stream_dl = cur_dl;
-                                    }
-                                    if let Some(cur_tot) = tot {
-                                        prev_stream_tot = cur_tot;
-                                    }
 
                                     let mut list = self.downloads.lock().unwrap();
                                     if let Some(d) = list.iter_mut().find(|x| x.id == id) {
                                         if let Some(b) = dl {
-                                            d.downloaded_bytes = stream_offset.saturating_add(b);
+                                            d.downloaded_bytes = b;
                                         }
                                         if let Some(t) = tot {
-                                            d.total_bytes = Some(stream_offset.saturating_add(t));
+                                            d.total_bytes = Some(t);
                                         }
                                         if let Some(s) = spd {
                                             d.speed_bps = s;
@@ -2905,9 +2899,158 @@ impl Engine {
     }
 }
 
+/// Turns yt-dlp's progress lines into one running count for the whole item. yt-dlp downloads the video
+/// and the audio one after the other, each counting from zero, and for fragmented streams (HLS, DASH)
+/// it only has an *estimate* of the size: wild at the start (a few KB in, it may say 900 MB), and
+/// inflated whenever fragments are slow or retried (it counts the half-received ones). So for those
+/// streams the size is worked out here, from the fragments that are complete.
+#[derive(Default)]
+struct MediaProgress {
+    /// Bytes of the streams that are finished.
+    offset: u64,
+    /// The most bytes the current stream has reported.
+    peak: u64,
+    file: Option<String>,
+    /// Fragments finished in the current stream, and the byte count when the last one finished.
+    frag_index: u64,
+    complete: u64,
+}
+
+impl MediaProgress {
+    /// Estimates are ignored until this much of the stream has arrived.
+    const MIN_FOR_ESTIMATE: u64 = 256 * 1024;
+    /// A size worked out from fewer finished fragments than this would be a guess.
+    const MIN_FRAGMENTS: u64 = 3;
+
+    /// `(downloaded, total)` of the whole item after one line. `file` is the stream's file name when
+    /// yt-dlp gives it: a new name is a new stream. A drop of the counter *inside* one file is only a
+    /// fragment being tried again (slow or flaky servers do that all the time), never a new stream.
+    fn update(
+        &mut self,
+        dl: Option<u64>,
+        exact: Option<u64>,
+        estimate: Option<u64>,
+        frag: Option<(u64, u64)>,
+        file: Option<&str>,
+    ) -> (Option<u64>, Option<u64>) {
+        let file = file.filter(|f| !f.is_empty() && *f != "NA");
+        let new_stream = match (file, self.file.as_deref(), dl) {
+            (Some(f), Some(prev), _) => f != prev,
+            // No names (very old yt-dlp): only a fall to under half of what the stream had counts.
+            (None, _, Some(d)) => self.peak > 1024 * 1024 && d < self.peak / 2,
+            _ => false,
+        };
+        if new_stream {
+            self.offset = self.offset.saturating_add(self.peak);
+            self.peak = 0;
+            self.frag_index = 0;
+            self.complete = 0;
+        }
+        if let Some(f) = file {
+            self.file = Some(f.to_string());
+        }
+        if let Some(d) = dl {
+            self.peak = self.peak.max(d);
+        }
+        let done = dl.map(|d| self.offset.saturating_add(d));
+        if let (Some((index, _)), Some(d)) = (frag, dl) {
+            if index > self.frag_index {
+                self.frag_index = index;
+                self.complete = d;
+            }
+        }
+        let guess = match frag {
+            Some((_, count)) if self.frag_index >= Self::MIN_FRAGMENTS => Some(self.complete.saturating_mul(count) / self.frag_index),
+            Some(_) => None,
+            None => estimate.filter(|_| self.peak >= Self::MIN_FOR_ESTIMATE),
+        };
+        let size = exact.or(guess);
+        let total = match size {
+            // a size can never be smaller than what has been received
+            Some(t) => Some(self.offset.saturating_add(t.max(dl.unwrap_or(0)))),
+            // the next stream has no size yet: the total at least covers what is already there
+            None if self.offset > 0 => done,
+            None => None,
+        };
+        (done, total)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_fragment_that_is_tried_again_does_not_grow_the_total() {
+        // The bug: a slow server made yt-dlp retry fragments; every dip of the counter was taken for a
+        // new stream and the (inflated) estimate was added each time, until the size was 1.7 TB.
+        let mut p = MediaProgress::default();
+        let est = Some(1_600_000_000);
+        let mut last = (None, None);
+        for round in 0..200u64 {
+            for dl in [round * 2_000_000 + 1_000_000, round * 2_000_000 + 1_900_000] {
+                p.update(Some(dl), None, est, None, Some("clip.mp4"));
+            }
+            // the fragment fails halfway and starts again: the counter falls back by about 1 MB
+            last = p.update(Some(round * 2_000_000 + 900_000), None, est, None, Some("clip.mp4"));
+        }
+        let (done, total) = (last.0.unwrap(), last.1.unwrap());
+        assert!(total <= 1_600_000_000 && total >= done, "total {total} done {done}");
+        assert!(done < 500_000_000, "done {done}");
+    }
+
+    #[test]
+    fn video_then_audio_adds_up_by_what_was_really_downloaded() {
+        let mut p = MediaProgress::default();
+        p.update(Some(300_000), None, Some(80_000_000), None, Some("v.f137.mp4"));
+        let (done, total) = p.update(Some(70_000_000), Some(70_000_000), None, None, Some("v.f137.mp4"));
+        assert_eq!((done, total), (Some(70_000_000), Some(70_000_000)));
+        // the audio starts from zero in a new file: the video's real size is kept, not its old estimate
+        let (done, total) = p.update(Some(10_000), None, Some(9_000_000), None, Some("v.f140.m4a"));
+        assert_eq!(done, Some(70_010_000));
+        assert_eq!(total, Some(70_010_000), "an estimate this early is not used yet, and the total never trails the download");
+        let (done, total) = p.update(Some(2_000_000), None, Some(9_000_000), None, Some("v.f140.m4a"));
+        assert_eq!((done, total), (Some(72_000_000), Some(79_000_000)));
+    }
+
+    #[test]
+    fn the_estimate_is_not_believed_before_something_has_arrived() {
+        let mut p = MediaProgress::default();
+        // 2 KB in, yt-dlp says "883 MB": nothing is shown as the total yet
+        assert_eq!(p.update(Some(2405), None, Some(883_077_619), None, Some("a.mp4")), (Some(2405), None));
+        // an exact size is always used
+        assert_eq!(p.update(Some(2405), Some(5000), Some(883_077_619), None, Some("a.mp4")), (Some(2405), Some(5000)));
+        // once data is flowing the estimate is shown, and never less than what is already there
+        assert_eq!(p.update(Some(3_000_000), None, Some(2_000_000), None, Some("a.mp4")).1, Some(3_000_000));
+    }
+
+    #[test]
+    fn a_fragmented_stream_gets_its_size_from_the_fragments_that_are_complete() {
+        // From a real run on a slow server: 751 fragments, about 2 MB each. yt-dlp's own estimate said
+        // 7 800 MB with 8 MB downloaded (it counted a half-received fragment).
+        let mut p = MediaProgress::default();
+        let est = Some(7_845_000_000);
+        assert_eq!(p.update(Some(8_200_000), None, est, Some((1, 751)), Some("v.mp4")), (Some(8_200_000), None), "one fragment is not enough to say anything");
+        assert_eq!(p.update(Some(6_100_000), None, est, Some((2, 751)), Some("v.mp4")).1, None);
+        let (_, total) = p.update(Some(6_300_000), None, est, Some((3, 751)), Some("v.mp4"));
+        let total = total.unwrap();
+        assert!((1_500_000_000..1_600_000_000).contains(&total), "{total}");
+        // more of the next fragment arrives, or one is retried: the size does not move
+        assert_eq!(p.update(Some(7_900_000), None, est, Some((3, 751)), Some("v.mp4")).1, Some(total));
+        assert_eq!(p.update(Some(6_400_000), None, est, Some((3, 751)), Some("v.mp4")).1, Some(total));
+    }
+
+    #[test]
+    fn without_file_names_only_a_real_restart_counts_as_a_new_stream() {
+        let mut p = MediaProgress::default();
+        p.update(Some(40_000_000), None, Some(41_000_000), None, None);
+        // a retry costs one fragment (2 MB): same stream
+        let (done, _) = p.update(Some(38_000_000), None, Some(41_000_000), None, None);
+        assert_eq!(done, Some(38_000_000));
+        // a restart from zero is the next stream
+        let (done, _) = p.update(Some(1_000), None, None, None, None);
+        assert_eq!(done, Some(40_001_000));
+    }
 
     fn info(final_url: &str, cd: Option<&str>, ct: Option<&str>) -> ProbeInfo {
         ProbeInfo {
