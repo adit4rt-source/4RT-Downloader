@@ -144,7 +144,7 @@
     const down = items.filter((d) => d.status === "downloading").reduce((s, d) => s + d.speed_bps, 0);
     const up = items.reduce((s, d) => s + (d.status === "downloading" ? d.upload_bps : 0), 0);
     return JSON.parse(
-      JSON.stringify({ downloads: items, settings, bridge_port: 17890, total_speed_bps: down, net_down_bps: down + 90 * 1024, net_up_bps: up + 20 * 1024, version: "0.2.0 (preview)", after_action: afterAction, after_countdown: 0 })
+      JSON.stringify({ downloads: items, settings, bridge_port: 17890, total_speed_bps: down, net_down_bps: down + 90 * 1024, net_up_bps: up + 20 * 1024, version: "0.3.0 (preview)", after_action: afterAction, after_countdown: 0 })
     );
   }
   const push = () => emit("4rt:state", snapshot());

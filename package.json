@@ -2,7 +2,7 @@
   "name": "4rt-downloader",
   "private": true,
   "license": "GPL-3.0-only",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "4RT Downloader — Fast multi-connection desktop download manager",
   "scripts": {
     "dev": "tauri dev",

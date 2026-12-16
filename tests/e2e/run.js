@@ -235,7 +235,7 @@ function partOf(p) {
   // ═════════════ 1. startup / migration ═════════════
   section('1. startup & migration of an old profile');
   let st = await state();
-  check('app reports version 0.2.0', st.version === '0.2.0', st.version);
+  check('app reports version 0.3.0', st.version === '0.3.0', st.version);
   check(`legacy downloads.json loaded (${legacyCount} items)`, st.downloads.length === legacyCount, st.downloads.length);
   check('old settings kept (ytdlp_quality=best)', st.settings.ytdlp_quality === 'best');
   check('new settings got defaults', st.settings.close_to_tray === true && st.settings.auto_categorize === true && st.settings.auto_retries === 3 && st.settings.notify_on_complete === true && st.settings.show_start_dialog === true, st.settings);

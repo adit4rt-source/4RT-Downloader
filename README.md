@@ -7,7 +7,7 @@ Paste almost any link and 4RT works out what it is: a file, a video or a song fr
 ![4RT Downloader main window (Dark theme)](docs/images/main-dark.png)
 
 <p align="center">
-  <a href="https://github.com/adit4rt-source/4RT-Downloader/releases/latest/download/4RT-Downloader_0.2.0_x64-setup.exe"><b>⬇ Download 4RT Downloader for Windows</b></a><br>
+  <a href="https://github.com/adit4rt-source/4RT-Downloader/releases/latest/download/4RT-Downloader_0.3.0_x64-setup.exe"><b>⬇ Download 4RT Downloader for Windows</b></a><br>
   <sub>Installer, 6 MB · Windows 10/11 · <a href="https://github.com/adit4rt-source/4RT-Downloader/releases/latest">all releases</a></sub>
 </p>
 
