@@ -1,4 +1,4 @@
-# 4RT
+# 4RT Downloader
 
 A free, open-source download manager for Windows — an alternative to IDM. Built with Tauri 2, Rust and
 plain HTML/CSS/JS (no front-end framework, no bundler).

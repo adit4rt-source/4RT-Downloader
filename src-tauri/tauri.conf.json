@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "4RT",
+  "productName": "4RT Downloader",
   "version": "0.2.0",
   "identifier": "com.fourrt.downloader",
   "build": {
@@ -11,7 +11,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "4RT",
+        "title": "4RT Downloader",
         "width": 1080,
         "height": 700,
         "minWidth": 780,

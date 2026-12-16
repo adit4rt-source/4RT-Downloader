@@ -109,7 +109,7 @@ pub fn run() {
 
             let mut tray_builder = TrayIconBuilder::with_id("main")
                 .menu(&menu)
-                .tooltip("4RT Download Manager")
+                .tooltip("4RT Downloader")
                 .show_menu_on_left_click(false)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "show" => show_main_window(app),
