@@ -287,7 +287,7 @@ function makePack(dir, seed) {
     launch();
     await connect();
     const st0 = await state();
-    check('app starts with torrent support (version 0.2.x)', /^0\.2\./.test(st0.version), st0.version);
+    check('app starts with torrent support (reports the package version)', st0.version === require('../../package.json').version, st0.version);
 
     // ───────────── 1. probing ─────────────
     section('1. probing torrents');
