@@ -1,10 +1,61 @@
 # 4RT Downloader
 
-A free, open-source download manager for Windows — an alternative to IDM. Built with Tauri 2, Rust and
-plain HTML/CSS/JS (no front-end framework, no bundler).
+A free, open-source, **fast** multi-connection download manager for Windows — an alternative to IDM. Built with Tauri 2, Rust and plain HTML/CSS/JS (no front-end framework, no bundler).
 
-Paste almost any link and 4RT works out what it is: a file, a video or a song from one of 30 sites, a
-magnet link, or a `.torrent` file.
+Paste almost any link and 4RT works out what it is: a file, a video or a song from one of 30 sites, a magnet link, or a `.torrent` file — then download it with many connections at once (see the [speed benchmark](#speed-benchmark)).
+
+![4RT Downloader main window (Dark theme)](docs/images/main-dark.png)
+
+<p align="center">
+  <a href="#features">Features</a> ·
+  <a href="#screenshots">Screenshots</a> ·
+  <a href="#sources">Sources</a> ·
+  <a href="#browser-extension">Browser extension</a> ·
+  <a href="#build-and-run">Build</a> ·
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
+
+## Why 4RT
+
+| | |
+| --- | --- |
+| **Fast** | Up to 32 connections per file, dynamic block splitting, and a sparse part file so Windows does not zero-fill gaps. |
+| **Resumable** | Pause, crash or reboot: progress lives in `.4rt` part files, nothing is downloaded twice. |
+| **One box for everything** | Files, torrents and magnet links, and video or audio from 30 sites. |
+| **Looks the way you want** | Ten themes, from Dark and Modern to Pixel and Hacker. |
+| **Free forever** | GPL-3.0, no ads, no licence key. |
+
+## Screenshots
+
+**The download windows** (frameless, with their own title bar): *New download*, *progress with Details* and *Download complete*.
+
+<p align="center">
+  <img src="docs/images/popup-new-download.png" alt="New download window" width="32%">
+  <img src="docs/images/popup-progress.png" alt="Progress window with details" width="32%">
+  <img src="docs/images/popup-complete.png" alt="Download complete window" width="32%">
+</p>
+
+**Add download** (direct file, media, torrent, batch) and the **inspector** for a selected download:
+
+<p align="center">
+  <img src="docs/images/add-dialog.png" alt="Add download dialog" width="49%">
+  <img src="docs/images/inspector.png" alt="Inspector panel" width="49%">
+</p>
+
+**Ten themes**, for the main window and the download windows alike:
+
+<p align="center">
+  <img src="docs/images/theme-light.png" alt="Light" width="32%">
+  <img src="docs/images/theme-modern.png" alt="Modern" width="32%">
+  <img src="docs/images/theme-elegant.png" alt="Elegant" width="32%">
+  <img src="docs/images/theme-pixel.png" alt="Pixel" width="32%">
+  <img src="docs/images/theme-chibi.png" alt="Chibi" width="32%">
+  <img src="docs/images/theme-hacker.png" alt="Hacker" width="32%">
+</p>
+
+<p align="center"><img src="docs/images/popups-themes.png" alt="The download windows in all ten themes" width="70%"></p>
+
+<sub>Screenshots of the main window come from the built-in demo mode (open `ui/index.html` in a browser), so the file names and speeds are sample data.</sub>
 
 ## Features
 
