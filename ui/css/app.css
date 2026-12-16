@@ -2038,9 +2038,8 @@ kbd {
     box-shadow: -14px 0 30px rgba(0, 0, 0, 0.3);
   }
 }
-.statusbar {
-  overflow: hidden;
-}
+/* Nothing here may clip: the speed-limit menu opens upwards, out of the bar, and was invisible
+   while the bar had `overflow: hidden`. Narrow windows hide items instead (see below). */
 .statusbar > * {
   flex: none;
 }
@@ -2050,7 +2049,7 @@ kbd {
 }
 @media (max-width: 920px) {
   #app-version,
-  #tools-status + .st-dot {
+  #bridge-status + .st-dot {
     display: none;
   }
 }

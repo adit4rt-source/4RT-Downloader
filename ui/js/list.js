@@ -752,9 +752,6 @@
     RT.setText($("app-version"), S.version ? `4RT ${S.version}` : "4RT");
     RT.setText($("net-down"), U.formatSpeed(S.netDown));
     RT.setText($("net-up"), U.formatSpeed(S.netUp));
-    const t = S.tools;
-    RT.setText($("tools-status"), t ? `Media engine: ${t.ytdlp ? "yt-dlp ✓" : "yt-dlp ✗"} · ${t.ffmpeg ? "ffmpeg ✓" : "ffmpeg ✗"}` : "Media engine: checking…");
-    $("tools-status").classList.toggle("warn", !!t && (!t.ytdlp || !t.ffmpeg));
     document.title = active ? `4RT — ${U.formatSpeed(S.totalSpeed)}` : "4RT";
   }
 

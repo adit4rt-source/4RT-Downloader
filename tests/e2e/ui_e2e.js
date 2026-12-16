@@ -262,7 +262,7 @@ const dom = {
     check('empty state is shown for a new profile', await dom.visible('#empty-state'));
     check('sidebar has the Torrents entry', await dom.exists('[data-view="src:torrent"]'));
     check('bridge status is filled in', /127\.0\.0\.1:\d+/.test(await dom.text('#bridge-status')), await dom.text('#bridge-status'));
-    await waitFor(async () => /yt-dlp|ffmpeg|missing|checking/i.test(await dom.text('#tools-status')), 8000, 200, 'tools status');
+    check('the status bar has no "Media engine" item', !(await dom.exists('#tools-status')) && !/media engine/i.test(await dom.text('.statusbar')), await dom.text('.statusbar'));
     await shot('01-empty-dark');
 
     // ───────────── 2. direct file through the Add dialog ─────────────
@@ -336,6 +336,14 @@ const dom = {
 
     // ───────────── 5. settings dialog ─────────────
     section('5. settings');
+    // The speed-limit menu opens above the status bar. It was once clipped by the bar (invisible, so the
+    // limit could not be turned on): every entry must be what the pointer would really hit.
+    await dom.click('#btn-limit');
+    await waitFor(() => dom.visible('#limit-menu'), 3000, 100, 'speed limit menu');
+    check('the speed limit menu is really visible, not clipped by the status bar', await evalJs(`(() => { const items = [...document.querySelectorAll('#limit-menu [role=menuitemradio]')]; return items.length >= 5 && items.every((it) => { const r = it.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!hit && it.contains(hit); }); })()`));
+    await evalJs(`[...document.querySelectorAll('#limit-menu [role=menuitemradio]')].find((b) => b.textContent.trim() === '1 MB/s').click(); true`);
+    await waitFor(async () => /1 MB\/s/.test(await dom.text('#limit-label')), 4000, 100, 'limit label from the menu');
+    check('picking a limit in the menu turns it on (saved by the backend)', (await invoke('get_settings')).speed_limit_kbps === 1024, (await invoke('get_settings')).speed_limit_kbps);
     await dom.click('#btn-settings');
     await waitFor(() => dom.visible('#modal-settings'), 4000, 100, 'settings dialog');
     check('General tab shows the isolated download folder', (await evalJs('document.getElementById("set-dir").value')) === DL, await evalJs('document.getElementById("set-dir").value'));
