@@ -2570,6 +2570,10 @@ impl Engine {
         };
 
         let conns_str = item.connections.clamp(1, 16).to_string();
+        // No `--http-chunk-size` here. With it, yt-dlp asks for a range past the end of every HLS/DASH
+        // fragment ("Conflicting range"), retries ten times and then skips the fragment: the download
+        // crawls at a few MB and the video comes out with holes. (Measured on a vidio.com stream: 8 MB
+        // in 24 s with the option, 213 MB in 21 s without.) YouTube is cut into chunks by yt-dlp itself.
         let mut args: Vec<String> = vec![
             "--no-simulate".to_string(),
             "--progress".to_string(),
@@ -2581,8 +2585,6 @@ impl Engine {
             "node".to_string(),
             "--concurrent-fragments".to_string(),
             conns_str,
-            "--http-chunk-size".to_string(),
-            "10M".to_string(),
             if opts.playlist {
                 "--yes-playlist".to_string()
             } else {
@@ -2753,6 +2755,15 @@ impl Engine {
 
         let mut media_progress = MediaProgress::default();
         let mut last_emit = Instant::now();
+        // The size shown so far is from an earlier run (and, before the fix, could be absurd): it is
+        // worked out again from this run's first lines, so until then the item says "Receiving…".
+        {
+            let mut list = self.downloads.lock().unwrap();
+            if let Some(d) = list.iter_mut().find(|x| x.id == id) {
+                d.total_bytes = None;
+                d.eta_seconds = None;
+            }
+        }
 
         loop {
             tokio::select! {
@@ -2919,8 +2930,9 @@ struct MediaProgress {
 impl MediaProgress {
     /// Estimates are ignored until this much of the stream has arrived.
     const MIN_FOR_ESTIMATE: u64 = 256 * 1024;
-    /// A size worked out from fewer finished fragments than this would be a guess.
-    const MIN_FRAGMENTS: u64 = 3;
+    /// A size worked out from fewer finished fragments than this would be a guess: the byte count
+    /// also holds the fragments still on their way (8 at a time by default), which inflates it.
+    const MIN_FRAGMENTS: u64 = 8;
 
     /// `(downloaded, total)` of the whole item after one line. `file` is the stream's file name when
     /// yt-dlp gives it: a new name is a new stream. A drop of the counter *inside* one file is only a
@@ -3027,17 +3039,21 @@ mod tests {
     #[test]
     fn a_fragmented_stream_gets_its_size_from_the_fragments_that_are_complete() {
         // From a real run on a slow server: 751 fragments, about 2 MB each. yt-dlp's own estimate said
-        // 7 800 MB with 8 MB downloaded (it counted a half-received fragment).
+        // 7 800 MB with 8 MB downloaded (it counted the half-received fragments).
         let mut p = MediaProgress::default();
         let est = Some(7_845_000_000);
-        assert_eq!(p.update(Some(8_200_000), None, est, Some((1, 751)), Some("v.mp4")), (Some(8_200_000), None), "one fragment is not enough to say anything");
-        assert_eq!(p.update(Some(6_100_000), None, est, Some((2, 751)), Some("v.mp4")).1, None);
-        let (_, total) = p.update(Some(6_300_000), None, est, Some((3, 751)), Some("v.mp4"));
+        for index in 1..MediaProgress::MIN_FRAGMENTS {
+            let (done, total) = p.update(Some(index * 2_100_000), None, est, Some((index, 751)), Some("v.mp4"));
+            assert_eq!(done, Some(index * 2_100_000));
+            assert_eq!(total, None, "{index} fragments are not enough to say anything");
+        }
+        let n = MediaProgress::MIN_FRAGMENTS;
+        let (_, total) = p.update(Some(n * 2_100_000), None, est, Some((n, 751)), Some("v.mp4"));
         let total = total.unwrap();
-        assert!((1_500_000_000..1_600_000_000).contains(&total), "{total}");
+        assert!((1_500_000_000..1_700_000_000).contains(&total), "{total}");
         // more of the next fragment arrives, or one is retried: the size does not move
-        assert_eq!(p.update(Some(7_900_000), None, est, Some((3, 751)), Some("v.mp4")).1, Some(total));
-        assert_eq!(p.update(Some(6_400_000), None, est, Some((3, 751)), Some("v.mp4")).1, Some(total));
+        assert_eq!(p.update(Some(n * 2_100_000 + 1_500_000), None, est, Some((n, 751)), Some("v.mp4")).1, Some(total));
+        assert_eq!(p.update(Some(n * 2_100_000 - 700_000), None, est, Some((n, 751)), Some("v.mp4")).1, Some(total));
     }
 
     #[test]
